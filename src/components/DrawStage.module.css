@@ -294,8 +294,10 @@
  * 전역 `.btn--primary:hover` 는 별도 토큰(primaryHover)을 쓰는데, 최고관리자가 primary 만
  * 바꾸고 hover 색을 안 바꾸면 hover 때 엉뚱한(기본 보라) 색이 튄다.
  */
-.panel :global(.btn--primary):hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-primary) 88%, #000);
+@media (hover: hover) {
+  .panel :global(.btn--primary):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-primary) 88%, #000);
+  }
 }
 /* 비활성 주요 버튼 — 회색으로 비우지 말고 **흐려진 주요 버튼**으로 (빈 느낌 제거) */
 .panel :global(.btn--primary):disabled {

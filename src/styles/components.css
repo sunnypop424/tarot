@@ -41,28 +41,45 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
-.btn--primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-}
 
 .btn--slight {
   background: var(--color-wash);
   color: var(--color-primary-soft);
-}
-/*
- * hover 는 **바탕색을 그대로 두고 밝기만 민다** — `--hover-shade` 머리말(tokens.css) 참고.
- * 슬롯이 이 버튼 색을 직접 고른 자리(럭키드로우 `--ld-sub-bg`)에서도 고른 색이 그대로 남는다.
- */
-.btn--slight:hover:not(:disabled) {
-  filter: brightness(var(--hover-shade));
 }
 
 .btn--ghost {
   background: transparent;
   color: var(--color-fg-2);
 }
-.btn--ghost:hover:not(:disabled) {
-  color: var(--color-fg-1);
+
+/**
+ * ── hover 는 **마우스가 있을 때만** ───────────────────────────────
+ *
+ * 터치에서는 탭한 `:hover` 가 **손을 떼도 남는다** (다른 데를 누를 때까지). 그래서
+ * 아이패드에서 '처음으로' 버튼이 계속 **눌린 것처럼** 보였다 — 슬롯이 고른 배경색 대신
+ * hover 로 민 밝기가 그 자리에 굳어 있었던 것이라, 색을 잘못 넣은 것처럼 보인다.
+ *
+ * 이 앱의 방문자는 **거의 전부 카페에서 폰·패드로 본다.** hover 는 마우스의 것이므로
+ * 입력 장치로 가른다 (`Landing.module.css` 의 `(pointer: coarse)` 와 같은 판정).
+ * 누른 느낌은 아래 `:active` 가 준다 — 그건 손을 떼면 **확실히 풀린다.**
+ *
+ * `.btn--slight` 의 hover 가 배경 대신 `filter` 인 이유는 `--hover-shade` 머리말(tokens.css).
+ */
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
+  .btn--slight:hover:not(:disabled) {
+    filter: brightness(var(--hover-shade));
+  }
+  .btn--ghost:hover:not(:disabled) {
+    color: var(--color-fg-1);
+  }
+}
+
+/* 누른 동안만 — 터치·마우스 공통 (뗄 때 풀린다) */
+.btn:active:not(:disabled) {
+  filter: brightness(var(--hover-shade));
 }
 
 /* 주요 CTA에 인터랙션 글로우 (시안: 오늘의 카드 뽑기) */
@@ -88,8 +105,10 @@
   transition: color var(--dur-short) var(--ease),
     background-color var(--dur-short) var(--ease);
 }
-.btn-icon:hover {
-  background: var(--color-surface);
+@media (hover: hover) {
+  .btn-icon:hover {
+    background: var(--color-surface);
+  }
 }
 
 /* ══ 카드 프레임 ═══════════════════════════════════
@@ -151,8 +170,10 @@
   transition: border-color var(--dur-micro) var(--ease),
     box-shadow var(--dur-micro) var(--ease);
 }
-.tile:hover:not(.surface--active) {
-  border-color: var(--color-border-hover);
+@media (hover: hover) {
+  .tile:hover:not(.surface--active) {
+    border-color: var(--color-border-hover);
+  }
 }
 
 /* 질문 리스트 행 */
@@ -167,8 +188,10 @@
   text-align: left;
   transition: background-color var(--dur-micro) var(--ease);
 }
-.list-row:hover {
-  background: var(--color-surface-raised);
+@media (hover: hover) {
+  .list-row:hover {
+    background: var(--color-surface-raised);
+  }
 }
 /* 행 끝 아이콘(chevron 등)은 텍스트가 길어져도 줄어들지 않는다 */
 .list-row > svg {
@@ -198,9 +221,11 @@
   font-weight: var(--weight-bold);
   transition: filter var(--dur-micro) var(--ease);
 }
-/* 보조 버튼과 같은 이유로 밝기만 민다 (`--hover-shade`) */
-.chip--action:hover {
-  filter: brightness(var(--hover-shade));
+/* 보조 버튼과 같은 이유로 밝기만 민다 (`--hover-shade`) · 마우스에서만 (위 머리말) */
+@media (hover: hover) {
+  .chip--action:hover {
+    filter: brightness(var(--hover-shade));
+  }
 }
 
 /* ══ 세그먼트 (오늘/주간/월간) ═════════════════════ */
