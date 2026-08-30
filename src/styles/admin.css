@@ -101,6 +101,8 @@
   --shadow-card: 0 4px 16px rgba(18, 18, 18, 0.06);
   /* 목록 행 hover — 표면(#ffffff)보다 아주 살짝 눌린 회색 (시안) */
   --color-row-hover: #faf9fc;
+  /* 고정 라이트라 hover 는 늘 '살짝 누르는' 방향 (:root 의 슬롯 값에 끌려가지 않게) */
+  --hover-shade: 0.94;
   /* 포커스 링 — primary 18%. 색을 바꾸면 여기만 고친다 */
   --color-focus-ring: rgba(129, 107, 255, 0.18);
 }

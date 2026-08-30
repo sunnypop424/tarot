@@ -191,6 +191,9 @@ export function applyTheme(raw: Theme): void {
   root.style.setProperty('--color-primary-soft', DERIVED_COLORS.primarySoft(theme.colors))
   root.style.setProperty('--color-accent-soft', DERIVED_COLORS.accentSoft(theme.colors))
 
+  // 보조 버튼 hover 는 색을 안 섞고 밝기만 민다 — 방향만 여기서 정한다 (tokens.css 머리말)
+  root.style.setProperty('--hover-shade', light ? '0.94' : '1.25')
+
   // 비활성 색도 캔버스 밝기로 전환 (그림자·딤과 같은 판정)
   const disabled = light ? DISABLED.light : DISABLED.dark
   root.style.setProperty('--color-disabled-bg', disabled.bg)

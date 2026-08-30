@@ -16,7 +16,8 @@
   font-size: var(--text-l);
   font-weight: var(--weight-bold);
   transition: background-color var(--dur-short) var(--ease),
-    color var(--dur-short) var(--ease), box-shadow var(--dur-short) var(--ease);
+    color var(--dur-short) var(--ease), box-shadow var(--dur-short) var(--ease),
+    filter var(--dur-short) var(--ease);
 }
 
 .btn--block {
@@ -48,8 +49,12 @@
   background: var(--color-wash);
   color: var(--color-primary-soft);
 }
+/*
+ * hover 는 **바탕색을 그대로 두고 밝기만 민다** — `--hover-shade` 머리말(tokens.css) 참고.
+ * 슬롯이 이 버튼 색을 직접 고른 자리(럭키드로우 `--ld-sub-bg`)에서도 고른 색이 그대로 남는다.
+ */
 .btn--slight:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-wash) 80%, var(--color-primary));
+  filter: brightness(var(--hover-shade));
 }
 
 .btn--ghost {
@@ -191,10 +196,11 @@
   padding: 0 var(--space-base);
   font-size: var(--text-s);
   font-weight: var(--weight-bold);
-  transition: background-color var(--dur-micro) var(--ease);
+  transition: filter var(--dur-micro) var(--ease);
 }
+/* 보조 버튼과 같은 이유로 밝기만 민다 (`--hover-shade`) */
 .chip--action:hover {
-  background: color-mix(in srgb, var(--color-wash) 80%, var(--color-primary));
+  filter: brightness(var(--hover-shade));
 }
 
 /* ══ 세그먼트 (오늘/주간/월간) ═════════════════════ */

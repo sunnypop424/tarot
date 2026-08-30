@@ -200,14 +200,13 @@
  * 빨강으로 둔 슬롯에서 이 버튼이 빨간 바탕에 검은 글자로 나왔다 — 파생은 그 배경에서
  * 가장 읽히는 색을 고른 것뿐이라 "틀린" 게 아닌데도 원하는 그림이 아니었다.
  * 비워 두면 지금까지와 똑같이 파생값을 쓴다.
+ *
+ * hover 는 **여기서 따로 안 준다** — 공통 `.btn--slight:hover` 가 `--hover-shade` 로 밝기만
+ * 밀어서, 고른 색이든 파생값이든 색상이 안 바뀐다 (`src/styles/tokens.css` 머리말).
  */
 .reveal :global(.btn--slight) {
   background: var(--ld-sub-bg, var(--color-wash));
   color: var(--ld-sub-fg, var(--color-primary-soft));
-}
-.reveal :global(.btn--slight):hover:not(:disabled) {
-  background: var(--ld-sub-bg, color-mix(in srgb, var(--color-wash) 80%, var(--color-primary)));
-  filter: brightness(0.96);
 }
 
 /* 비활성 주요 버튼 — 회색으로 비우지 말고 **흐려진 주요 버튼**으로 (빈 느낌 제거) */
