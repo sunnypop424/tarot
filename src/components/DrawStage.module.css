@@ -227,9 +227,13 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 6px;
+  /*
+   * **구분선과 위 여백을 뺐다.** 결과 화면의 버튼단은 카드 아래에 이어 붙는 자리라
+   * 선을 그으면 한 덩어리가 둘로 갈린다 — 위 내용과 버튼은 같은 흐름이다.
+   * 띄우는 건 `padding-top` 하나로 충분하다 (여기서 파생되는 자리는 럭키드로우·포카·
+   * 스탬프 스태프 넷 다 `composes` 로 이 한 규칙을 받는다).
+   */
   padding-top: 12px;
-  border-top: 1px solid var(--ds-tile-border, var(--color-border));
 }
 /* 큰 알약 버튼(54px). 둥글기는 buttonRadius(--radius-md) 를 따른다 */
 .revealFoot :global(.btn) {
