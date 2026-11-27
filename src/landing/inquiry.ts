@@ -49,6 +49,13 @@ export const SERVICE_FORM: Record<ServiceId, { name: string; lines: string[] }> 
     name: '럭키드로우',
     lines: [
       '사용할 기기 (예: 아이패드 에어, 아이패드 미니 등):',
+      /*
+       * 장소(지점)는 **신청 때 알아야 하는 값**이다 — 장소마다 재고·계정을 나누는 구성이라
+       * 다 만든 뒤에 들으면 처음부터 다시 짠다. 디자인을 같게/다르게 하느냐에 따라 값도 다르다
+       * (`docs/럭키드로우-지점-기획.md`).
+       */
+      '진행 장소 (여러 곳에서 동시에 하신다면 장소 이름과, 장소별 디자인을 같게 / 다르게 할지):',
+      '※ 여러 장소에서 진행하시는 경우 꼭 신청하실 때 미리 말씀해 주세요.',
       '뽑기 버튼 문구 (기본 DRAW):',
       '배송이 필요한 경품 유무 (있으면 당첨자 배송 정보 입력 화면이 붙습니다):',
       STAFF_DEVICE_NOTE,
@@ -231,6 +238,11 @@ export function buildInquiry(
   out.push(t('관리자 이메일:'))
   out.push('')
   out.push(t('관리자 비밀번호:'))
+  /*
+   * 계정은 서버가 8자 미만이면 안 만든다 (`PasswordInput.MIN_PASSWORD` · `functions/admin`).
+   * 짧은 비번을 받아 두면 계정을 만드는 날 다시 물어야 한다 — 받는 단계에서 막는다.
+   */
+  out.push(t('※ 비밀번호는 8자 이상으로 정해 주세요.'))
   out.push('')
   out.push(LINE)
   out.push('')
