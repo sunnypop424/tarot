@@ -179,7 +179,12 @@ try {
       boxMarginTop: s?.marginTop ?? '',
       font: s?.fontFamily ?? '',
       linkColor: link ? getComputedStyle(link).color : '',
-      centered: getComputedStyle(box?.parentElement).justifyContent,
+      // 박스 묶음(`.boxAnchor`)은 그림이 없으면 display: contents 라 레이아웃에 없다 — 건너뛰고 무대를 본다
+      centered: (() => {
+        let el = box?.parentElement
+        while (el && getComputedStyle(el).display === 'contents') el = el.parentElement
+        return el ? getComputedStyle(el).justifyContent : ''
+      })(),
     }
   })
   check('박스가 반투명하다 (사진이 비친다)', /rgba\([^)]+,\s*0?\.\d+\)/.test(look.boxBg), look.boxBg)

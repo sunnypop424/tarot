@@ -18,6 +18,7 @@ import { useT, useLang } from '@/i18n'
 import { pick } from '@/data/multilingual'
 import { LangBar } from '@/components/LangBar'
 import { useLocalizedDisplay } from '@/i18n/display'
+import { cssUrl, useImageAsset } from '@/lib/image'
 
 /** 한 번에 뽑을 수 있는 최대 — 서버도 같은 값으로 막는다 (`draw_prizes`) */
 const MAX_DRAW = 100
@@ -320,6 +321,12 @@ export default function LuckydrawApp() {
           } as React.CSSProperties
         }
       >
+        {/*
+          * 박스와 '박스 위 이미지' 를 한 덩어리로 묶는다 — 이미지가 박스에 붙어 같이 움직이게.
+          * 이미지가 없으면 `display: contents` 라 지금까지와 레이아웃이 똑같다.
+          */}
+        <div className={styles.boxAnchor} data-has-top={display.boxTopImage ? '' : undefined}>
+        {display.boxTopImage && <BoxTopImage display={display} />}
         <div className={`surface ${styles.panel}`} data-part="box">
           {previewView ? (
             <ResultReveal
@@ -426,6 +433,7 @@ export default function LuckydrawApp() {
             </p>
           )}
         </div>
+        </div>
 
         {/**
          * 관리자 진입은 **박스 밖 아래**에 흐릿하게 (원본과 같은 자리).
@@ -470,5 +478,32 @@ export default function LuckydrawApp() {
         />
       )}
     </div>
+  )
+}
+
+/**
+ * 박스 위에 얹히는 그림 — **아랫변이 박스 윗변에 닿는다** (`LuckydrawDisplay.boxTopImage`).
+ *
+ * 슬롯 이미지라 `<img>` 가 아니라 `background-image` 다 (길게 눌러 저장 방지 — CLAUDE.md).
+ * 그래서 높이를 스스로 못 정해 비율을 미리 재서 `aspect-ratio` 로 준다. 못 불러오면 안 그린다 —
+ * 빈 자리가 박스 위에 떠 있으면 고장 난 화면처럼 보인다.
+ */
+function BoxTopImage({ display }: { display: LuckydrawDisplay }) {
+  const src = display.boxTopImage
+  const asset = useImageAsset(src)
+  if (!src || asset.status !== 'ok') return null
+  return (
+    <div
+      className={styles.boxTopImage}
+      data-part="boxTopImage"
+      aria-hidden="true"
+      style={{
+        backgroundImage: cssUrl(src),
+        aspectRatio: String(asset.ratio),
+        width: `${display.boxTopImageWidth}%`,
+        left: `calc(50% + ${display.boxTopImageX}%)`,
+        top: `calc(var(--ds-box-top, 160px) + ${display.boxTopImageY}px)`,
+      }}
+    />
   )
 }

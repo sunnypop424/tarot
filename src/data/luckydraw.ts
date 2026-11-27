@@ -68,6 +68,21 @@ export interface LuckydrawDisplay {
   adminLinkGap: number | null
 
   /**
+   * **박스 위에 얹히는 이미지** (캐릭터·말풍선 같은 투명 PNG). 없으면(null) 안 그린다.
+   *
+   * 배경 이미지에 그려 넣으면 박스 높이가 바뀔 때(결과 화면·마감 화면) 그림과 박스가 어긋난다.
+   * 그래서 박스에 **붙어서 같이 움직이는** 자리를 따로 둔다 — 아랫변이 박스 윗변에 닿는다.
+   * 슬롯 이미지라 `background-image` 로 그린다 (CLAUDE.md).
+   */
+  boxTopImage: string | null
+  /** 이미지 폭 — 박스 폭 대비 % (100 = 박스와 같은 폭). 박스보다 넓게 삐져나와도 된다 */
+  boxTopImageWidth: number
+  /** 가로 이동 — 박스 폭 대비 % (음수 = 왼쪽). 0 이면 가운데 */
+  boxTopImageX: number
+  /** 박스 안으로 겹쳐 내리기 (px) — 그림 아래 끝을 박스 뒤로 살짝 숨긴다. 0 이면 윗변에 딱 닿는다 */
+  boxTopImageY: number
+
+  /**
    * 박스 아래 '관리자로 로그인' 링크 색 — 투명도가 붙은 rgba 를 그대로 받는다.
    *
    * 색 하나를 따로 두는 이유: 이 링크는 **방문자 눈에 안 띄어야 하고 스태프는 찾을 수 있어야**
@@ -239,7 +254,7 @@ export const LUCKYDRAW_GROUPS: {
     | 'boxRadius' | 'boxPadding' | 'boxTopMargin' | 'buttonRadius' | 'subBtn'
     | 'font' | 'background' | 'texts' | 'cover' | 'badge' | 'footer' | 'shadow' | 'modal'
     | 'noBorder' | 'highNoBorder' | 'counter' | 'badgeStyle' | 'boxBorder' | 'point'
-    | 'secretPass'
+    | 'secretPass' | 'boxTopImage'
   )[]
 }[] = [
   // ── 박스 (사진 위에 뜨는 상자) — 배경·테두리·둥글기·여백·그림자 한자리에 ──
@@ -249,7 +264,7 @@ export const LUCKYDRAW_GROUPS: {
     colors: [
       { key: 'surface', label: '배경색', part: 'box', alpha: true, hint: '사진이 비칠수록 낮게' },
     ],
-    extras: ['boxBorder', 'boxRadius', 'boxPadding', 'boxTopMargin', 'shadow'],
+    extras: ['boxBorder', 'boxRadius', 'boxPadding', 'boxTopMargin', 'shadow', 'boxTopImage'],
   },
   // ── 버튼 ──
   {
@@ -358,6 +373,10 @@ export const DEFAULT_DISPLAY: LuckydrawDisplay = {
   boxPadding: 32,
   boxPaddingY: null,
   adminLinkGap: null,
+  boxTopImage: null,
+  boxTopImageWidth: 100,
+  boxTopImageX: 0,
+  boxTopImageY: 0,
   /**
    * 원본은 흰색 30% 였다. 그건 **배경이 어두운 사진**일 때 맞는 값이고, 럭키드로우 기본이
    * 라이트라 그대로 두면 밝은 바탕에 흰 글자가 되어 **아무것도 안 보인다** — 색을 고르라고
@@ -424,6 +443,11 @@ export function luckydrawDisplay(slot: Slot): LuckydrawDisplay {
     boxPadding: saved.boxPadding ?? DEFAULT_DISPLAY.boxPadding,
     boxPaddingY: typeof saved.boxPaddingY === 'number' ? saved.boxPaddingY : null,
     adminLinkGap: typeof saved.adminLinkGap === 'number' ? saved.adminLinkGap : null,
+    boxTopImage: typeof saved.boxTopImage === 'string' && saved.boxTopImage ? saved.boxTopImage : null,
+    boxTopImageWidth: saved.boxTopImageWidth ?? DEFAULT_DISPLAY.boxTopImageWidth,
+    // 0 은 유효한 값(가운데·딱 닿음) — ?? 로 살린다
+    boxTopImageX: saved.boxTopImageX ?? DEFAULT_DISPLAY.boxTopImageX,
+    boxTopImageY: saved.boxTopImageY ?? DEFAULT_DISPLAY.boxTopImageY,
     adminLinkColor: saved.adminLinkColor || DEFAULT_DISPLAY.adminLinkColor,
     boxShadowColor: saved.boxShadowColor || DEFAULT_DISPLAY.boxShadowColor,
     // 0 은 유효한 값이다 (번짐 0 = 그림자 없음) — ?? 로 기본값에 먹히면 안 된다

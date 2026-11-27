@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { AlphaColor, CSS, RadiusSlider } from '../editorUi'
 import { BackgroundField, bgRepeatValues } from './BackgroundField'
+import { ImageField } from '../ImageField'
 import { luckydrawDisplay, WEBFONTS, type FontId } from '@/data/luckydraw'
 import type { Slot } from '@/types/slot'
 import type { ThemeShape } from '@/types/theme'
@@ -98,7 +99,8 @@ export function LuckydrawExtra({
     value: number,
     onChange: (n: number) => void,
     hint?: string,
-    max?: number
+    max?: number,
+    unit = 'px'
   ) => (
     <label style={CSS.fieldCol}>
       <span style={CSS.label}>{label}</span>
@@ -111,7 +113,7 @@ export function LuckydrawExtra({
           onChange={(e) => onChange(Math.max(0, Math.min(max ?? Infinity, Number(e.target.value) || 0)))}
           style={{ flex: 1, border: 'none', outline: 'none', fontSize: 12.5, padding: '0 9px', minWidth: 0, background: '#fff', color: '#121212' }}
         />
-        <span style={{ fontSize: 10.5, color: '#8a8a8a', padding: '0 8px', borderLeft: '1px solid #eeeeee' }}>px</span>
+        <span style={{ fontSize: 10.5, color: '#8a8a8a', padding: '0 8px', borderLeft: '1px solid #eeeeee' }}>{unit}</span>
       </div>
       {hint && <span style={CSS.hint}>{hint}</span>}
     </label>
@@ -520,6 +522,39 @@ export function LuckydrawExtra({
           />
           <span className="field__hint">이 수 이하로 내려가면 “N개 남았어요”. 비우면 안 띄워요</span>
         </div>
+      )
+    case 'boxTopImage':
+      // 박스에 붙어 같이 움직이는 그림 — 배경에 그려 넣으면 결과 화면에서 박스 높이가 바뀔 때 어긋난다
+      return (
+        <>
+          <ImageField
+            slug={slug}
+            label="박스 위 이미지"
+            name="box-top"
+            value={d.boxTopImage}
+            onChange={(v) => patchLd({ boxTopImage: v })}
+            thumbW={92}
+            thumbH={46}
+            hint="투명 PNG — 아랫변이 박스 윗변에 닿고 박스를 따라 움직여요"
+          />
+          {d.boxTopImage && (
+            <>
+              {num('이미지 폭', d.boxTopImageWidth, (n) => patchLd({ boxTopImageWidth: n }), '박스 폭 대비 — 100 이면 박스와 같은 폭', 300, '%')}
+              <label style={CSS.fieldCol}>
+                <span style={CSS.label}>가로 이동 (%)</span>
+                <input
+                  type="number"
+                  value={d.boxTopImageX}
+                  onChange={(e) => patchLd({ boxTopImageX: Math.max(-100, Math.min(100, Number(e.target.value) || 0)) })}
+                  style={CSS.input}
+                  data-box-top-x
+                />
+                <span style={CSS.hint}>박스 폭 대비 — 음수면 왼쪽, 0 이면 가운데</span>
+              </label>
+              {num('박스 뒤로 겹치기 (px)', d.boxTopImageY, (n) => patchLd({ boxTopImageY: n }), '그림 아래 끝을 박스 뒤로 숨겨요. 0 이면 딱 닿아요', 200)}
+            </>
+          )}
+        </>
       )
     case 'background':
       return (
