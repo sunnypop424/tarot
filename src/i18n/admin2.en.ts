@@ -611,4 +611,22 @@ export const ADMIN2_EN: Record<string, string> = {
     'Round {n}',
   '{n}회':
     '{n} rounds',
+  '이 슬롯에서는 쓰지 않는 기능이에요.':
+    'This feature isn\'t used in this slot.',
+  '발급 {a} · 열림 {b}':
+    'Issued {a} · Opened {b}',
+  '아직 QR이 뜨지 않아요':
+    'The QR won\'t appear yet',
+  '링크 주소':
+    'Link address',
+  'https:// 로 시작하는 주소를 적어 주세요.':
+    'Enter an address starting with https://',
+  '연결할 주소':
+    'Address to link',
+  '주소를 적고 저장하면 결과 화면에 QR이 떠요.':
+    'Enter an address and save to show the QR on the results screen.',
+  '구매자 페이지에 이 주소로 가는 버튼과 QR이 함께 떠요. QR은 자동으로 만들어져요.':
+    'The buyer page shows a button and a QR for this address. The QR is made automatically.',
+  '추첨이 끝나면 전체 결과 화면에 일회용 QR이 떠요. 구매자가 자기 휴대폰으로 찍으면 아래 주소로 가는 페이지가 열려요. 처음 찍은 휴대폰에서만 열려요.':
+    'After each draw, a one-time QR appears on the full results screen. When the buyer scans it with their phone, a page leading to the address below opens. It opens only on the first phone that scans it.',
 }

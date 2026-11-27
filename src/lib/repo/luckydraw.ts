@@ -3,10 +3,13 @@ import type {
   DrawResult,
   LuckydrawRepo,
   LuckydrawSettings,
+  PassConfig,
+  PassOpenResult,
   Prize,
   PrizeReport,
   ShippingEntry,
 } from './types'
+import { visitorId } from '@/lib/visitor'
 
 /**
  * 럭키드로우 어댑터 — Supabase 전용이다.
@@ -241,6 +244,72 @@ export const supabaseLuckydraw: LuckydrawRepo = {
     const { error } = await (await db()).from('shipping_entries').delete().eq('slug', slug)
     if (error) throw new Error(error.message)
   },
+
+  /**
+   * 구매자 전용 패스 — 추첨이 끝난 뒤 **따로** 발급한다 (`0048_luckydraw_pass.sql`).
+   * 같은 batch 로 다시 불러도 같은 토큰이 온다. 옵션이 꺼졌거나 내용이 비면 null.
+   */
+  async issuePass(slug, batchId) {
+    const { data, error } = await (await db()).rpc('luckydraw_pass_issue', {
+      target: slug,
+      batch: batchId,
+    })
+    if (error) throw new Error(error.message)
+    return (data as string | null) ?? null
+  },
+
+  /** 처음 연 기기에 묶인다 — 거절은 예외가 아니라 값(`ok:false`)으로 온다 */
+  async openPass(slug, token) {
+    const { data, error } = await (await db()).rpc('luckydraw_pass_open', {
+      target: slug,
+      tok: token,
+      subj: visitorId(),
+    })
+    if (error) throw new Error(error.message)
+    return data as PassOpenResult
+  },
+
+  async getPassConfig(slug) {
+    const { data, error } = await (await db())
+      .from('luckydraw_pass_config')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle()
+    if (error) throw new Error(error.message)
+    return {
+      title: (data?.title as string) ?? '',
+      message: (data?.message as string) ?? '',
+      linkUrl: (data?.link_url as string) ?? '',
+      linkLabel: (data?.link_label as string) ?? '',
+      qrText: (data?.qr_text as string) ?? '',
+      qrCaption: (data?.qr_caption as string) ?? '',
+    }
+  },
+
+  async savePassConfig(slug, c: PassConfig) {
+    const { error } = await (await db()).from('luckydraw_pass_config').upsert({
+      slug,
+      title: c.title.trim(),
+      message: c.message.trim(),
+      link_url: c.linkUrl.trim(),
+      link_label: c.linkLabel.trim(),
+      qr_text: c.qrText.trim(),
+      qr_caption: c.qrCaption.trim(),
+    })
+    if (error) throw new Error(error.message)
+  },
+
+  /** 현황 — 리허설로 나간 건 세지 않는다 (시연 중에 찍어 본 것까지 세면 숫자가 거짓이 된다) */
+  async passStats(slug) {
+    const { data, error } = await (await db())
+      .from('luckydraw_passes')
+      .select('opened_at')
+      .eq('slug', slug)
+      .eq('rehearsal', false)
+    if (error) throw new Error(error.message)
+    const rows = data ?? []
+    return { issued: rows.length, opened: rows.filter((r) => r.opened_at).length }
+  },
 }
 
 /**
@@ -284,5 +353,20 @@ export const localLuckydraw: LuckydrawRepo = {
   // 구독할 저장소가 없다 — 되돌리는 함수만 모양 맞춰 돌려준다
   watch() {
     return () => {}
+  },
+  async issuePass() {
+    return null
+  },
+  async openPass(): Promise<PassOpenResult> {
+    return { ok: false, reason: 'missing' }
+  },
+  async getPassConfig() {
+    return { title: '', message: '', linkUrl: '', linkLabel: '', qrText: '', qrCaption: '' }
+  },
+  async savePassConfig() {
+    unavailable()
+  },
+  async passStats() {
+    return { issued: 0, opened: 0 }
   },
 }

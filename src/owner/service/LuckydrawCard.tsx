@@ -136,7 +136,17 @@ export function LuckydrawExtra({
         />
       )
     case 'boxPadding':
-      return num('안쪽 여백 (px)', d.boxPadding, (n) => patchLd({ boxPadding: n }))
+      return (
+        <>
+          {num('안쪽 여백 (px)', d.boxPadding, (n) => patchLd({ boxPadding: n }))}
+          {num(
+            '위아래 여백 (px)',
+            d.boxPaddingY ?? d.boxPadding,
+            (n) => patchLd({ boxPaddingY: n }),
+            '좌우는 두고 높이만 줄일 때 — 안 고치면 위 값과 같아요'
+          )}
+        </>
+      )
     case 'boxBorder':
       return (
         <>
@@ -149,7 +159,17 @@ export function LuckydrawExtra({
         </>
       )
     case 'boxTopMargin':
-      return num('상단 여백 (px)', d.boxTopMargin, (n) => patchLd({ boxTopMargin: n }), '가운데에서 얼마나 내릴지 — 사진 얼굴을 안 가리게')
+      return (
+        <>
+          {num('상단 여백 (px)', d.boxTopMargin, (n) => patchLd({ boxTopMargin: n }), '가운데에서 얼마나 내릴지 — 사진 얼굴을 안 가리게')}
+          {num(
+            '관리자 링크 간격 (px)',
+            d.adminLinkGap ?? 28,
+            (n) => patchLd({ adminLinkGap: n }),
+            "박스와 아래 '관리자로 로그인' 사이"
+          )}
+        </>
+      )
     case 'buttonRadius':
       return (
         <RadiusSlider
@@ -255,6 +275,33 @@ export function LuckydrawExtra({
             </span>
           </label>
         </>
+      )
+    /**
+     * 구매자 전용 페이지 — **유료 옵션이라 최고관리자만 켠다** (`0048_luckydraw_pass.sql`).
+     * 서버(발급·열기 함수)도 이 값을 직접 읽는다 — 화면 판정만 믿지 않는다.
+     */
+    case 'secretPass':
+      return (
+        <label
+          className="field"
+          style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, cursor: 'pointer' }}
+        >
+          <input
+            type="checkbox"
+            checked={d.secretPass}
+            onChange={(e) => patchLd({ secretPass: e.target.checked })}
+            data-secret-pass-toggle
+          />
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span className="field__label" style={{ margin: 0 }}>
+              구매자 전용 페이지 (추첨 1건당 일회용 QR)
+            </span>
+            <span style={CSS.hint}>
+              전체 결과 화면에 QR이 뜨고, 구매자가 자기 폰으로 찍으면 비밀 페이지가 열려요.
+              링크·QR·문구는 주최자가 관리 화면 ‘구매자 전용 페이지’에서 적어요.
+            </span>
+          </span>
+        </label>
       )
     case 'noBorder':
       return (

@@ -483,4 +483,30 @@ export const EN: Record<string, string> = {
     'See results',
   '{total}장 중 {n}장 골랐어요':
     'Picked {n} of {total}',
+  '구매자 전용 QR':
+    'Buyer-only QR',
+  '구매자 전용 선물이 있어요':
+    'A gift just for you, the buyer',
+  '본인 휴대폰 카메라로 QR을 찍어 주세요. 처음 찍은 휴대폰에서만 열려요.':
+    'Scan this QR with your own phone camera. It opens only on the first phone that scans it.',
+  '이미 다른 휴대폰에서 열린 QR이에요':
+    'This QR was already opened on another phone',
+  '열 수 없는 주소예요':
+    'This link can\'t be opened',
+  '구매자 전용 페이지는 처음 QR을 찍은 휴대폰에서만 열려요. 그 휴대폰으로 다시 열어 주세요.':
+    'The buyer-only page opens only on the phone that first scanned the QR. Please open it on that phone.',
+  '주소가 정확한지 확인해 주세요. 문제가 계속되면 현장 스태프에게 말씀해 주세요.':
+    'Please check the address. If the problem continues, ask the staff on site.',
+  '구매자 전용':
+    'Buyers only',
+  '구매자 전용 페이지':
+    'Buyer-only page',
+  'QR 저장':
+    'Save QR',
+  '카톡으로 링크 보내두기':
+    'Send the link to yourself (KakaoTalk, etc.)',
+  '링크를 복사했어요. 카톡 나와의 채팅에 붙여 넣어 두세요.':
+    'Link copied. Paste it into a chat with yourself to keep it.',
+  '이 페이지는 처음 연 이 휴대폰에서만 다시 열 수 있어요.':
+    'This page can be reopened only on this phone.',
 }

@@ -393,7 +393,36 @@ export interface LuckydrawRepo {
    * 못 붙는 어댑터(local)에선 아무것도 안 하고 빈 함수를 준다. 화면은 그걸 몰라도 된다.
    */
   watch(slug: string, onChange: () => void): () => void
+
+  /*
+   * ── 구매자 전용 페이지 (추가 옵션 · `0048_luckydraw_pass.sql`) ──
+   * 켜고 끄는 건 최고관리자(편집기의 `secretPass`)다. 주최자는 **내용만** 고친다.
+   */
+  /** 추첨 1건에 일회용 패스를 발급한다. 옵션이 꺼졌거나 내용이 비었으면 null */
+  issuePass(slug: string, batchId: string): Promise<string | null>
+  /** 구매자 폰 — 처음 연 기기에 묶인다 */
+  openPass(slug: string, token: string): Promise<PassOpenResult>
+  getPassConfig(slug: string): Promise<PassConfig>
+  savePassConfig(slug: string, config: PassConfig): Promise<void>
+  /** 몇 장 나갔고 몇 장 열렸나 (리허설분 제외) */
+  passStats(slug: string): Promise<{ issued: number; opened: number }>
 }
+
+/** 비밀 페이지에 담는 내용 — 주최자가 `/admin/pass` 에서 적는다 */
+export interface PassConfig {
+  title: string
+  message: string
+  linkUrl: string
+  linkLabel: string
+  /** QR 에 담을 내용(주소). 화면이 그린다 — 이미지를 올리지 않는다 */
+  qrText: string
+  qrCaption: string
+}
+
+export type PassOpenResult =
+  | ({ ok: true; openedAt: string } & PassConfig)
+  /** missing: 없는 주소·꺼진 옵션 / used: 다른 기기에서 이미 열었다 */
+  | { ok: false; reason: 'missing' | 'used' }
 
 /**
  * 롤링페이퍼 메시지 한 장 (세 번째 서비스).

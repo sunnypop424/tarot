@@ -56,6 +56,16 @@ export interface LuckydrawDisplay {
   boxTopMargin: number
   /** 박스 안쪽 여백 (px) — 원본의 `boxPadding` */
   boxPadding: number
+  /**
+   * 박스 **위아래** 안쪽 여백 (px). 비우면(null) `boxPadding` 을 따른다 — 기존 슬롯은 그대로다.
+   * 배경 사진 속 창 안에 박스를 넣을 때 좌우는 두고 높이만 줄이려고 연 칸이다.
+   */
+  boxPaddingY: number | null
+  /**
+   * 박스와 그 아래 '관리자로 로그인' 링크 사이 (px). 비우면(null) 28px — 기존 슬롯은 그대로다.
+   * 배경 사진 속 창 안에 링크까지 넣어야 할 때 줄인다.
+   */
+  adminLinkGap: number | null
 
   /**
    * 박스 아래 '관리자로 로그인' 링크 색 — 투명도가 붙은 rgba 를 그대로 받는다.
@@ -174,6 +184,15 @@ export interface LuckydrawDisplay {
    * (`src/components/CountPicker.tsx`). 색이 비면 아래 `counterBg` 등 옛 값에서 물려받는다.
    */
   picker: Partial<CountPickerStyle>
+
+  /**
+   * **구매자 전용 페이지** (유료 추가 옵션) — 켜면 전체 결과 화면에 추첨 1건당 일회용 QR 이
+   * 뜨고, 구매자가 자기 폰으로 찍으면 비밀 페이지가 열린다 (`0048_luckydraw_pass.sql`).
+   *
+   * **최고관리자만 켠다** — 그래서 주최자가 못 쓰는 `slots.luckydraw` 에 산다(주최자 RLS 밖).
+   * 주최자는 켜진 슬롯에서 페이지 **내용**만 고친다(`/admin/pass`). 서버도 이 값을 직접 본다.
+   */
+  secretPass: boolean
 }
 
 /**
@@ -220,6 +239,7 @@ export const LUCKYDRAW_GROUPS: {
     | 'boxRadius' | 'boxPadding' | 'boxTopMargin' | 'buttonRadius' | 'subBtn'
     | 'font' | 'background' | 'texts' | 'cover' | 'badge' | 'footer' | 'shadow' | 'modal'
     | 'noBorder' | 'highNoBorder' | 'counter' | 'badgeStyle' | 'boxBorder' | 'point'
+    | 'secretPass'
   )[]
 }[] = [
   // ── 박스 (사진 위에 뜨는 상자) — 배경·테두리·둥글기·여백·그림자 한자리에 ──
@@ -297,6 +317,12 @@ export const LUCKYDRAW_GROUPS: {
     colors: [],
     extras: ['background'],
   },
+  // ── 유료 추가 옵션 — 여기서만 켠다 (주최자 화면엔 스위치가 없다) ──
+  {
+    title: '추가 옵션',
+    hint: '계약한 슬롯에서만 켜세요. 주최자 화면엔 스위치가 없고, 켜면 내용 편집 메뉴만 생겨요.',
+    extras: ['secretPass'],
+  },
 ]
 
 /**
@@ -330,6 +356,8 @@ export const DEFAULT_DISPLAY: LuckydrawDisplay = {
   // 원본 빌더의 기본값 그대로 (160px / 2rem)
   boxTopMargin: 160,
   boxPadding: 32,
+  boxPaddingY: null,
+  adminLinkGap: null,
   /**
    * 원본은 흰색 30% 였다. 그건 **배경이 어두운 사진**일 때 맞는 값이고, 럭키드로우 기본이
    * 라이트라 그대로 두면 밝은 바탕에 흰 글자가 되어 **아무것도 안 보인다** — 색을 고르라고
@@ -365,6 +393,8 @@ export const DEFAULT_DISPLAY: LuckydrawDisplay = {
   // 시안 기본 — 옅은 배경 + 글자색
   badgeStyle: 'soft',
   picker: {},
+  // 유료 옵션 — 기본 꺼짐 (켠 슬롯만 바뀐다)
+  secretPass: false,
 }
 
 /**
@@ -392,6 +422,8 @@ export function luckydrawDisplay(slot: Slot): LuckydrawDisplay {
     // 0 은 유효한 값이다 (박스를 맨 위에 붙임) — ?? 로 기본값에 먹히면 안 된다
     boxTopMargin: saved.boxTopMargin ?? DEFAULT_DISPLAY.boxTopMargin,
     boxPadding: saved.boxPadding ?? DEFAULT_DISPLAY.boxPadding,
+    boxPaddingY: typeof saved.boxPaddingY === 'number' ? saved.boxPaddingY : null,
+    adminLinkGap: typeof saved.adminLinkGap === 'number' ? saved.adminLinkGap : null,
     adminLinkColor: saved.adminLinkColor || DEFAULT_DISPLAY.adminLinkColor,
     boxShadowColor: saved.boxShadowColor || DEFAULT_DISPLAY.boxShadowColor,
     // 0 은 유효한 값이다 (번짐 0 = 그림자 없음) — ?? 로 기본값에 먹히면 안 된다
@@ -424,5 +456,6 @@ export function luckydrawDisplay(slot: Slot): LuckydrawDisplay {
      * 그대로 쓰고 포토카드는 자기 팔레트를 쓰기 때문에, 여기서 하나로 못 정한다.
      */
     picker: saved.picker ?? {},
+    secretPass: saved.secretPass === true,
   }
 }

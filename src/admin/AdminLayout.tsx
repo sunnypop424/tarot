@@ -1,3 +1,4 @@
+import { luckydrawDisplay } from '@/data/luckydraw'
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
@@ -107,8 +108,16 @@ function rewardNav(service: ServiceId): NavItem[] {
   return USES_REWARDS.includes(service) ? REWARD_NAV : []
 }
 
-function useNav(service: ServiceId, demo: boolean): NavGroup[] {
+function useNav(service: ServiceId, demo: boolean, secretPass: boolean): NavGroup[] {
   const rewards = rewardNav(service)
+  /**
+   * 럭드 '구매자 전용 페이지' — **최고관리자가 편집기에서 켠 슬롯에만** 메뉴가 생긴다.
+   * 켜고 끄는 스위치는 주최자 화면 어디에도 없다 (유료 추가 옵션).
+   */
+  const serviceNav =
+    service === 'luckydraw' && secretPass
+      ? [...SERVICE_NAV[service], { to: 'pass', label: '구매자 전용 페이지' }]
+      : SERVICE_NAV[service]
   return [
     {
       title: '현황',
@@ -126,7 +135,7 @@ function useNav(service: ServiceId, demo: boolean): NavGroup[] {
       ],
     },
     // 묶음 제목이 곧 이 슬롯이 파는 서비스다 — 슬롯을 오갈 때 여기가 바뀐다
-    { title: serviceLabel(service), items: SERVICE_NAV[service] },
+    { title: serviceLabel(service), items: serviceNav },
     /* 노출어는 "선물" 이다 — "보상"(`rewardMode`)은 코드에만 둔다 (`docs/DESIGN.md` 「용어」) */
     ...(rewards.length ? [{ title: '선물', items: rewards }] : []),
     /*
@@ -169,7 +178,7 @@ function AdminShell() {
   const navigate = useNavigate()
   const { user, signOut } = useAdminAuth(slot.slug)
   const service = getSlotService(slot)
-  const GROUPS = useNav(service, Boolean(slot.demo))
+  const GROUPS = useNav(service, Boolean(slot.demo), luckydrawDisplay(slot).secretPass)
   const { alerts } = useAlerts()
   const [menuOpen, setMenuOpen] = useState(false)
   const [proxyShown, setProxyShown] = useState(true)

@@ -1077,3 +1077,41 @@
   pointer-events: none;
   user-select: none;
 }
+
+/* ── 구매자 전용 QR (추가 옵션 · PassQr.tsx) ──
+ * 핸드오프 목록 아래에 한 줄로 앉는다. QR 은 흑백 고정(카메라가 읽어야 한다)이라
+ * 바탕 카드만 슬롯 토큰을 따른다. */
+.passCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--ds-tile-border, var(--color-border));
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  text-align: left;
+}
+.passCanvas {
+  flex-shrink: 0;
+  width: 132px;
+  height: 132px;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+.passText {
+  min-width: 0;
+}
+.passTitle {
+  margin: 0 0 4px;
+  font-size: var(--text-m);
+  font-weight: var(--weight-bold);
+  color: var(--color-fg-1);
+}
+.passDesc {
+  margin: 0;
+  font-size: var(--text-s);
+  line-height: var(--leading-tight);
+  color: var(--color-fg-3);
+}

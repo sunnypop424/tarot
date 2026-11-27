@@ -1,0 +1,111 @@
+/*
+ * 구매자 전용 비밀 페이지 (PassPage.tsx) — 구매자 **폰** 화면이다.
+ * 색은 전부 슬롯 테마 토큰 — 럭드 박스와 같은 인상(사진 위에 뜬 상자)으로 앉힌다.
+ */
+.app {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--pass-font, var(--font-sans));
+}
+
+.stage {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--space-xl) var(--layout-pad) var(--space-xxl);
+}
+
+.card {
+  width: 100%;
+  max-width: var(--layout-max);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-lg);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--color-fg-1) 14%, transparent);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  color: var(--color-fg-1);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  color: var(--color-fg-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--title-s);
+  font-weight: var(--weight-heavy);
+  line-height: 1.35;
+  color: var(--color-fg-1);
+  word-break: keep-all;
+}
+
+.message {
+  margin: 0;
+  font-size: var(--text-m);
+  line-height: var(--leading-body);
+  color: var(--color-fg-2);
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
+
+.linkBtn {
+  margin-top: var(--space-sm);
+  gap: var(--space-sm);
+  text-decoration: none;
+}
+
+.qr {
+  width: 100%;
+  margin: var(--space-sm) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.qrImg {
+  width: min(240px, 70vw);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.caption {
+  font-size: var(--text-s);
+  color: var(--color-fg-2);
+  white-space: pre-wrap;
+}
+
+.share {
+  gap: var(--space-sm);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--color-fg-2);
+  word-break: break-all;
+}
+
+.fine {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-xxs);
+  color: var(--color-fg-3);
+}

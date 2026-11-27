@@ -4,6 +4,7 @@ import { Info, Truck } from 'lucide-react'
 import type { LuckydrawDisplay } from '@/data/luckydraw'
 import type { DrawResult, DrawnPrize, LuckydrawSettings } from '@/lib/repo'
 import { Confetti } from './Confetti'
+import { PassQr } from './PassQr'
 import { ScratchCover, SCRATCH_SWEEP_MS } from './ScratchCover'
 import { ShippingForm } from './ShippingForm'
 import styles from './Luckydraw.module.css'
@@ -135,6 +136,11 @@ export function ResultReveal({
             </li>
           ))}
         </ul>
+
+        {/* 구매자 전용 QR — 최고관리자가 켠 슬롯에서만 (추가 옵션, `0048_luckydraw_pass.sql`) */}
+        {display.secretPass && (
+          <PassQr slug={slug} batchId={result.batchId} preview={result.batchId === 'preview'} />
+        )}
 
         {/* 배송이 있으면 두 버튼을 좌우로, 없으면 '처음으로' 하나만 꽉 차게 */}
         <div className={styles.revealFoot} data-row={needsShipping || undefined}>

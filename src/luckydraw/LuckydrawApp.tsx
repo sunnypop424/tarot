@@ -308,6 +308,9 @@ export default function LuckydrawApp() {
           {
             '--ds-box-top': `${display.boxTopMargin}px`,
             '--ds-box-padding': `${display.boxPadding}px`,
+            // 비우면 변수를 안 실어 CSS 가 boxPadding 으로 떨어진다
+            '--ds-box-padding-y': display.boxPaddingY === null ? undefined : `${display.boxPaddingY}px`,
+            '--ds-link-gap': display.adminLinkGap === null ? undefined : `${display.adminLinkGap}px`,
             '--ds-box-border-w': `${display.boxBorderWidth}px`,
             '--ds-box-border-c': display.boxBorderColor || 'transparent',
             '--ds-admin-link': display.adminLinkColor,

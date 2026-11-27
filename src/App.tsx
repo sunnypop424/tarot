@@ -87,6 +87,13 @@ const CheerApp = lazy(() => import('@/cheer/CheerApp'))
  */
 const StaffApp = lazy(() => import('@/staff/StaffApp'))
 
+/**
+ * 럭드 구매자 전용 페이지 — `/{slug}/pass/{token}` (추가 옵션 · `0048_luckydraw_pass.sql`).
+ * **`SlotLayout` 밖이다** — 행사가 끝난 뒤에도 받은 선물은 열려야 한다. 켜지 않은 슬롯에선
+ * 화면이 스스로 NotFound 를 낸다.
+ */
+const PassPage = lazy(() => import('@/luckydraw/PassPage'))
+
 /** 배포 루트 랜딩 — 슬롯 밖 화면이라 슬롯 테마를 안 쓴다 (편집기·관리와 같은 판단) */
 const Landing = lazy(() => import('@/landing/Landing'))
 
@@ -220,6 +227,9 @@ export function App() {
 
             {/* 스태프 기기 — 관리 셸(사이드바) 없이 전체화면. 로그인 확인은 화면 안에서 한다 */}
             {StaffApp && <Route path="staff" element={<StaffApp />} />}
+
+            {/* 럭드 구매자 전용 페이지 — 구매자 폰에서 열린다 */}
+            <Route path="pass/:token" element={<PassPage />} />
 
             <Route element={<SlotLayout />}>
               <Route index element={<Home />} />

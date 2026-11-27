@@ -17,6 +17,7 @@ import { QuestionList } from './QuestionList'
 import { QuestionEditor } from './QuestionEditor'
 import { Overview } from './luckydraw/Overview'
 import { Shipping } from './luckydraw/Shipping'
+import { Pass } from './luckydraw/Pass'
 import { Moderation } from './rolling/Moderation'
 import { Guide as PhotozoneGuide } from './photozone/Guide'
 import { Polls } from './poll/Polls'
@@ -56,6 +57,8 @@ const ADMIN_ROUTES: Record<ServiceId, ReactNode> = {
     <>
       <Route path="overview" element={<Overview />} />
       <Route path="shipping" element={<Shipping />} />
+      {/* 추가 옵션 — 메뉴는 켠 슬롯에만 뜨고, 꺼진 슬롯에서 주소로 오면 화면이 스스로 안내한다 */}
+      <Route path="pass" element={<Pass />} />
     </>
   ),
   rolling: <Route path="messages" element={<Moderation />} />,
