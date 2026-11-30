@@ -47,6 +47,8 @@ export interface QuestionCardInput {
     /** 판 띠 · 테두리 */
     line: string
     accent: string
+    /** 머리글 그림자 — 동화책 머리글이 로고 글씨처럼 분홍 그림자를 단다 */
+    pop: string
   }
   fontFamily: string
 }
@@ -127,7 +129,8 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   const headSize = 62
   probe.font = `800 ${headSize}px ${ff}`
   const headLines = input.header.trim() ? wrap(probe, input.header.trim(), inner - 120, 3) : []
-  const headLineH = Math.round(headSize * 1.22)
+  // 동화책 머리글은 테두리·그림자가 붙어 위아래로 커진다 — 줄 사이를 더 둔다
+  const headLineH = Math.round(headSize * (storybook ? 1.42 : 1.22))
   const logoH = logo ? 190 : 0
   const titleH = headLines.length ? headLines.length * headLineH : logo ? logoH : 64
 
@@ -197,9 +200,31 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
   if (headLines.length) {
-    ctx.fillStyle = c.head
     ctx.font = `800 ${headSize}px ${ff}`
-    headLines.forEach((line, i) => ctx.fillText(line, W / 2, yTitle + i * headLineH))
+    if (storybook) {
+      /**
+       * 로고 글씨처럼 — 잉크 테두리 + 아래로 떨어진 분홍 그림자 + 줄마다 크림/노랑 번갈아 채움.
+       * 「Chani's TAROT」 가 크림 한 줄 · 노랑 한 줄이라 머리글도 같은 박자로 맞췄다.
+       * 색은 테마에서 온다 — 크림 = 판(surface), 노랑 = 띠(border), 그림자 = pop.
+       * 그림자는 잉크로 두르지 않는다 — 두르면 글자가 입체로 무거워진다(시안 비교, 11/30).
+       */
+      ctx.lineJoin = 'round'
+      ctx.miterLimit = 2
+      headLines.forEach((line, i) => {
+        const y = yTitle + i * headLineH
+        ctx.strokeStyle = c.pop
+        ctx.lineWidth = 9
+        ctx.strokeText(line, W / 2 + 3, y + 8)
+        ctx.strokeStyle = c.head
+        ctx.lineWidth = 7
+        ctx.strokeText(line, W / 2, y)
+        ctx.fillStyle = i % 2 === 0 ? c.surface : c.line
+        ctx.fillText(line, W / 2, y)
+      })
+    } else {
+      ctx.fillStyle = c.head
+      headLines.forEach((line, i) => ctx.fillText(line, W / 2, yTitle + i * headLineH))
+    }
   } else if (logo) {
     const w = Math.min(inner - 200, Math.round((logo.naturalWidth / logo.naturalHeight) * logoH))
     const h = Math.round((logo.naturalHeight / logo.naturalWidth) * w)
@@ -259,11 +284,10 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   // ── 답 ───────────────────────────────────────────
   if (bodyLines.length) {
     if (storybook) storybookPanel(ctx, PAD, yPanel, inner, panelH, 36, c, c.surface)
+    // 가운데 정렬 — 머리글·질문·꼬리글과 한 축에 선다 (고객 시안, 11/30)
     ctx.fillStyle = c.head
     ctx.font = `400 ${bodySize}px ${ff}`
-    ctx.textAlign = 'left'
-    bodyLines.forEach((line, i) => ctx.fillText(line, PAD + panelPad, yPanel + panelPad - 4 + i * bodyLineH))
-    ctx.textAlign = 'center'
+    bodyLines.forEach((line, i) => ctx.fillText(line, W / 2, yPanel + panelPad - 4 + i * bodyLineH))
   }
 
   // ── 꼬리글 ───────────────────────────────────────

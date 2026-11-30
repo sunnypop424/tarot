@@ -87,8 +87,8 @@ const theme = {
   assets: {
     ...row.theme.assets,
     logo: pub('logo'),
-    // 히어로에선 크게 — 뽑기·결과 화면은 BrandTitle 이 72 로 줄인다
-    logoHeight: 120,
+    // 히어로 높이 — 120 은 너무 크다는 피드백(11/30)으로 88. 뽑기·결과 화면은 BrandTitle 이 56 으로 줄인다
+    logoHeight: 88,
     logoAlt: "Chani's TAROT",
     backgroundPattern: pub('decor-pattern'),
     backgroundPatternSize: '320px',
@@ -99,6 +99,8 @@ const tarot = {
   ...row.tarot,
   stickers: STICKERS.map((n) => pub(`decor-${n}`)),
   look: 'storybook',
+  // 질문 결과 키워드 칩 끔 — 고객 요청(11/30)
+  keywords: false,
   // 저장 이미지 머리·꼬리 — 고객 시안(이미지저장예시.jpg) 문구 그대로
   saveImage: {
     header: '디노팬이라면...운수대통?\n#오늘의딘세',

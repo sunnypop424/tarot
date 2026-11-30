@@ -14,6 +14,8 @@ import type { SpecialCardDef } from './specialCards'
  *  - `specials` — 특별 카드 정의 (`src/data/specialCards.ts`).
  *  - `splash` — 들어올 때 잠깐 덮는 스플래시 화면 (`src/components/Splash.tsx`).
  *  - `stickers` — 꾸미기 스티커 (`src/components/DecorStickers.tsx`). 로고 둘레에 붙는 그림.
+ *  - `keywords` — 질문 타로 결과에 카드 키워드 칩(희망·치유…)을 보일지. 주최자가 답을 직접 쓰는 행사는
+ *    키워드가 그 답과 따로 놀 수 있어 끄기도 한다 (dino-tarot, 11/30).
  *  - `saveImage` — 질문 타로 결과 저장 이미지의 머리글·꼬리글 (`src/screens/questionCard.ts`).
  *  - `look` — 테두리 느낌. `storybook` 이면 판·카드·버튼에 손그림 선 + 굵은 테두리
  *    (`src/styles/look.css`). 색은 테마 토큰을 그대로 쓴다.
@@ -28,6 +30,7 @@ export interface TarotDisplay {
   stickers: string[]
   look: TarotLook
   saveImage: SaveImageText
+  keywords: boolean
 }
 
 /**
@@ -89,6 +92,7 @@ export function tarotDisplay(slot: Pick<Slot, 'tarot'>): TarotDisplay {
     stickers: t.stickers ?? [],
     look: t.look ?? 'plain',
     saveImage: { header: '', footer: '', ...t.saveImage },
+    keywords: t.keywords ?? true,
   }
 }
 

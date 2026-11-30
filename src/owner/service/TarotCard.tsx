@@ -48,6 +48,10 @@ export function TarotMenuCard({ draft, patch }: { draft: Slot; patch: (change: P
         <Check label="카드 도감" checked={d.codex} onChange={(on) => patch({ codex: on })} data="codex" />
         <p style={{ margin: '6px 0 0', ...CSS.hint }}>끄면 도감 탭이 빠지고 카드 상세도 안 열려요.</p>
       </div>
+      <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #eeeeee' }}>
+        <Check label="질문 타로 결과에 키워드" checked={d.keywords} onChange={(on) => patch({ keywords: on })} data="question-keywords" />
+        <p style={{ margin: '6px 0 0', ...CSS.hint }}>답 위에 뜨는 카드 키워드(희망·치유…)예요. 끄면 카드와 답만 나와요.</p>
+      </div>
     </Card>
   )
 }

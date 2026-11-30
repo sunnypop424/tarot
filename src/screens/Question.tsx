@@ -9,6 +9,7 @@ import { useQuestionImage } from './useQuestionImage'
 import { useSlotPath } from '@/slot/useSlotPath'
 import { useSlot } from '@/slot/SlotProvider'
 import { getSlotDeck } from '@/data/slots'
+import { tarotDisplay } from '@/data/tarot'
 import { useSpecialCards } from '@/slot/SpecialCards'
 import { FlipCard } from '@/components/FlipCard'
 import { useQuestion, useQuestions } from '@/lib/questions'
@@ -148,6 +149,7 @@ function AnswerCard({ question, drawn }: { question: QuestionType; drawn: DrawnC
   const t = useT()
   const { lang } = useLang()
   const lc = useCardText()
+  const slot = useSlot()
   const [ref, inView] = useInView<HTMLElement>()
   const card = lc(drawn.card)
   /*
@@ -169,13 +171,16 @@ function AnswerCard({ question, drawn }: { question: QuestionType; drawn: DrawnC
           {drawn.orientation === 'reversed' && <span className="t-text-s t-muted">{t('(역방향)')}</span>}
         </p>
 
-        <ul className={styles.keywords}>
-          {card.keywords.slice(0, 4).map((k) => (
-            <li key={k} className="chip">
-              {k}
-            </li>
-          ))}
-        </ul>
+        {/* 슬롯이 끌 수 있다 (`slot.tarot.keywords`) */}
+        {tarotDisplay(slot).keywords && (
+          <ul className={styles.keywords} data-keywords>
+            {card.keywords.slice(0, 4).map((k) => (
+              <li key={k} className="chip">
+                {k}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <p className="t-body">{answer.text}</p>
       </div>
