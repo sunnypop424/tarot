@@ -35,7 +35,7 @@ import { repairContrast, type GeneratedTheme } from './aiTheme'
 import { ImageField } from './ImageField'
 import { StickerField } from './StickerField'
 import { CardUploader } from './CardUploader'
-import { DecorCard, SpecialCardsCard, SplashCard, TarotMenuCard } from './service/TarotCard'
+import { DecorCard, SaveImageCard, SpecialCardsCard, SplashCard, TarotMenuCard } from './service/TarotCard'
 import { tarotDisplay, type TarotDisplay } from '@/data/tarot'
 import { OrganizerPanel } from './OrganizerPanel'
 import { PeriodFields } from './PeriodFields'
@@ -1069,6 +1069,8 @@ export function SlotEditor() {
               <SplashCard draft={draft} patch={patchTarot} />
 
               <DecorCard draft={draft} patch={patchTarot} />
+
+              <SaveImageCard draft={draft} patch={patchTarot} />
 
               <TarotMenuCard draft={draft} patch={patchTarot} />
 

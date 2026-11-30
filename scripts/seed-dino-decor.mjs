@@ -6,7 +6,7 @@
  *   node scripts/seed-dino-decor.mjs <자산 폴더> --apply    ← 그림 올리고 슬롯을 고친다
  *
  * 자산 폴더: bear.png · star.png · dog.png · monkey.png (포스터 네 귀퉁이 캐릭터를 투명 PNG 로 오린 것)
- * + pattern.png (반짝이·달 무늬 타일, 640px = 화면 320px). **성기고 옅게** — 촘촘하면 화려해서 카드가
+ * + logo.png (고객이 준 「Chani's TAROT」 로고, 750×359) + pattern.png (반짝이·달 무늬 타일, 640px = 화면 320px). **성기고 옅게** — 촘촘하면 화려해서 카드가
  *   안 보인다는 피드백(11/30)으로 반짝이 4 · 달 2 · 점 4, 불투명도 절반 남짓으로 줄였다.
  *
  * 색은 포스터에서 뽑았다 — 바탕은 포스터 분홍(#f0a3c7)보다 훨씬 연한 #fce3ec (아래 COLORS 주석) · 프레임 노랑 #ffcd82 · 크림 #fbf3de · 커튼 분홍 #fcc8d8 ·
@@ -86,6 +86,10 @@ const theme = {
   colors: { ...row.theme.colors, ...COLORS },
   assets: {
     ...row.theme.assets,
+    logo: pub('logo'),
+    // 히어로에선 크게 — 뽑기·결과 화면은 BrandTitle 이 72 로 줄인다
+    logoHeight: 120,
+    logoAlt: "Chani's TAROT",
     backgroundPattern: pub('decor-pattern'),
     backgroundPatternSize: '320px',
     backgroundPatternRepeat: 'repeat',
@@ -95,6 +99,11 @@ const tarot = {
   ...row.tarot,
   stickers: STICKERS.map((n) => pub(`decor-${n}`)),
   look: 'storybook',
+  // 저장 이미지 머리·꼬리 — 고객 시안(이미지저장예시.jpg) 문구 그대로
+  saveImage: {
+    header: '디노팬이라면...운수대통?\n#오늘의딘세',
+    footer: '#찬란한_디노의_여정\npresent by.love for dino',
+  },
 }
 
 console.log('색:', JSON.stringify(COLORS, null, 2))
@@ -107,11 +116,11 @@ if (!UPLOAD) {
   process.exit(0)
 }
 
-for (const n of [...STICKERS, 'pattern']) {
-  const up = await fetch(`${URL_}/storage/v1/object/slots/${SLUG}/decor-${n}.png`, {
+for (const n of [...STICKERS.map((s) => `decor-${s}`), 'decor-pattern', 'logo']) {
+  const up = await fetch(`${URL_}/storage/v1/object/slots/${SLUG}/${n}.png`, {
     method: 'POST',
     headers: { ...OWNER, 'content-type': 'image/png', 'x-upsert': 'true' },
-    body: readFileSync(join(DIR, `${n}.png`)),
+    body: readFileSync(join(DIR, `${n.replace('decor-', '')}.png`)),
   })
   if (!up.ok) {
     console.error(`${n}.png 업로드 실패 — HTTP ${up.status} ${await up.text()}`)

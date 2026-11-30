@@ -223,3 +223,29 @@ export function DecorCard({ draft, patch }: { draft: Slot; patch: (change: Parti
     </Card>
   )
 }
+
+/**
+ * 저장 이미지 문구 — 질문 타로 결과를 「이미지로 저장」 할 때 머리·꼬리에 들어가는 글
+ * (`src/screens/questionCard.ts`). 해시태그·주최 표기 같은 행사 문구다.
+ */
+export function SaveImageCard({ draft, patch }: { draft: Slot; patch: (change: Partial<TarotDisplay>) => void }) {
+  const s = tarotDisplay(draft).saveImage
+  const set = (change: Partial<typeof s>) => patch({ saveImage: { ...s, ...change } })
+  const area = { ...CSS.input, height: 'auto', padding: 9, resize: 'vertical', fontFamily: 'inherit' } as const
+  return (
+    <Card title="저장 이미지 문구">
+      <p style={{ margin: '0 0 13px', ...CSS.hint }}>
+        질문 타로 결과를 이미지로 저장할 때 맨 위·맨 아래에 들어가요. 그 사이엔 질문 → 카드 → 답이 화면과 같은
+        색·테두리·스티커로 그려져요. 줄을 바꾸면 이미지에서도 바뀌어요. 머리글을 비우면 로고(없으면 행사명)가 와요.
+      </p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 12 }}>
+        <Field label="머리글" hint="크고 굵게 · 세 줄까지">
+          <textarea value={s.header} rows={3} onChange={(e) => set({ header: e.target.value })} style={area} placeholder={'디노팬이라면...운수대통?\n#오늘의딘세'} data-save-header />
+        </Field>
+        <Field label="꼬리글" hint="작게 · 세 줄까지">
+          <textarea value={s.footer} rows={3} onChange={(e) => set({ footer: e.target.value })} style={area} placeholder={'#찬란한_디노의_여정\npresent by.love for dino'} data-save-footer />
+        </Field>
+      </div>
+    </Card>
+  )
+}

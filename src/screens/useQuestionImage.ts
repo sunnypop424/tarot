@@ -9,15 +9,16 @@ import { useLang } from '@/i18n'
 import { useCardText } from '@/i18n/cardText'
 import type { DrawnCard } from '@/types/card'
 import type { Question } from '@/types/question'
-import { drawResultCard } from './resultCard'
+import { tarotDisplay } from '@/data/tarot'
+import { drawQuestionCard } from './questionCard'
 
 /**
  * 질문 타로 결과를 **그림 한 장으로** — 질문 · 카드 · 답변.
  *
- * 주제별 운세 결과엔 이미 저장이 있었는데(`Draw.tsx` 의 `useResultImage`) 질문 타로만 없었다.
- * 그런데 생카에서 방문자가 SNS 에 올리는 건 거의 질문 쪽이다 — 주최자가 쓴 질문과 답이
- * 행사의 얼굴이다. 같은 합성기(`resultCard.ts`)를 그대로 쓰고, 머리에 카테고리 대신
- * **질문**, 본문에 **화면과 같은 답변**(`answerFor`)을 넣는다.
+ * 생카에서 방문자가 SNS 에 올리는 건 거의 질문 쪽이다 — 주최자가 쓴 질문과 답이 행사의 얼굴이다.
+ * 처음엔 주제별 운세 합성기(`resultCard.ts`)를 같이 썼는데, 행사 쪽이 머리·꼬리 문구(해시태그·
+ * 주최 표기)와 화면 같은 겉모습을 원해서 전용 합성기(`questionCard.ts`)로 갈랐다. 본문은 여전히
+ * **화면과 같은 답변**(`answerFor`)이다.
  *
  * 이미지는 **폰 안에서 만든다** — 서버로 안 간다. 추가 트래픽은 카드 앞면 한 장을 다시 받는
  * 것뿐인데, 화면이 이미 받아 둔 걸 브라우저 캐시가 준다.
@@ -36,33 +37,35 @@ export function useQuestionImage(question: Question, drawn: DrawnCard[]) {
     let alive = true
     let made: ResultImage | null = null
     const c = slot.theme.colors
+    const a = slot.theme.assets
+    const tarot = tarotDisplay(slot)
     const first = drawn[0]
     const card = lc(first.card)
 
-    void drawResultCard({
+    void drawQuestionCard({
+      header: tarot.saveImage.header,
+      footer: tarot.saveImage.footer,
       eventTitle: slot.name,
-      kicker: text,
+      logo: a.logo ?? a.logoVertical ?? a.logoSymbol ?? undefined,
+      question: text,
+      card: {
+        name: card.name,
+        reversed: first.orientation === 'reversed',
+        image: cardFrontSrc(slot.theme, first.card.id) ?? undefined,
+      },
       reversedLabel: t('역방향'),
-      cards: drawn.map((d) => ({
-        name: lc(d.card).name,
-        nameEn: d.card.nameEn,
-        reversed: d.orientation === 'reversed',
-        position: '',
-        image: cardFrontSrc(slot.theme, d.card.id) ?? undefined,
-      })),
       // 화면이 보여준 그 답 — 저장물만 다른 말을 하면 안 된다
       body: answerFor(question, { ...first, card }, lang).text,
-      bodyMaxLines: 12,
-      date: new Date().toLocaleDateString(lang).replace(/\.$/, '').replace(/\s/g, ''),
-      logo: slot.theme.assets.logo ?? undefined,
+      look: tarot.look,
+      pattern: a.backgroundPattern ?? undefined,
+      stickers: tarot.stickers,
       colors: {
         bg: c.canvas,
+        surface: c.surface,
         head: c.fg1,
         sub: c.fg2,
         line: c.border,
         accent: c.primary,
-        cardFrom: c.cardBackFrom,
-        cardTo: c.cardBackTo,
       },
       fontFamily: getComputedStyle(document.body).fontFamily || 'sans-serif',
     })

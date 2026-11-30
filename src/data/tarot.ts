@@ -14,6 +14,7 @@ import type { SpecialCardDef } from './specialCards'
  *  - `specials` — 특별 카드 정의 (`src/data/specialCards.ts`).
  *  - `splash` — 들어올 때 잠깐 덮는 스플래시 화면 (`src/components/Splash.tsx`).
  *  - `stickers` — 꾸미기 스티커 (`src/components/DecorStickers.tsx`). 로고 둘레에 붙는 그림.
+ *  - `saveImage` — 질문 타로 결과 저장 이미지의 머리글·꼬리글 (`src/screens/questionCard.ts`).
  *  - `look` — 테두리 느낌. `storybook` 이면 판·카드·버튼에 손그림 선 + 굵은 테두리
  *    (`src/styles/look.css`). 색은 테마 토큰을 그대로 쓴다.
  *
@@ -26,6 +27,16 @@ export interface TarotDisplay {
   splash: SplashConfig
   stickers: string[]
   look: TarotLook
+  saveImage: SaveImageText
+}
+
+/**
+ * 저장 이미지 문구 — 줄바꿈 그대로 그린다. 머리글이 비면 로고(없으면 행사명)가 그 자리에 온다.
+ * 예: 머리 "디노팬이라면...운수대통? ⏎ #오늘의딘세" · 꼬리 "#찬란한_디노의_여정 ⏎ present by.love for dino"
+ */
+export interface SaveImageText {
+  header: string
+  footer: string
 }
 
 /** `plain` = 지금 그대로 · `storybook` = 동화책처럼 굵은 테두리 + 손그림 선 */
@@ -77,6 +88,7 @@ export function tarotDisplay(slot: Pick<Slot, 'tarot'>): TarotDisplay {
     splash: { ...SPLASH_DEFAULT, ...t.splash },
     stickers: t.stickers ?? [],
     look: t.look ?? 'plain',
+    saveImage: { header: '', footer: '', ...t.saveImage },
   }
 }
 
