@@ -88,7 +88,7 @@ function QuestionFlow({ question }: { question: QuestionType }) {
 
       <SaveRow question={question} drawn={revealed} />
 
-      <div className={styles.actions}>
+      <div className={styles.actions} data-on-cloth>
         <button
           type="button"
           className="btn btn--md btn--slight btn--block"
@@ -121,7 +121,7 @@ function SaveRow({ question, drawn }: { question: QuestionType; drawn: DrawnCard
   if (!image) return null
   return (
     <>
-      <div className={styles.saveRow}>
+      <div className={styles.saveRow} data-on-cloth>
         <button type="button" className="btn btn--sm btn--slight" onClick={() => void save()} data-save>
           <Download size={16} aria-hidden="true" /> {t('이미지로 저장')}
         </button>
@@ -130,7 +130,7 @@ function SaveRow({ question, drawn }: { question: QuestionType; drawn: DrawnCard
         </button>
       </div>
       {note && (
-        <p className={`t-text-xs t-muted ${styles.saveNote}`}>
+        <p className={`t-text-xs t-muted ${styles.saveNote}`} data-on-cloth>
           <Info size={14} aria-hidden="true" /> {t(note)}
         </p>
       )}
@@ -161,7 +161,8 @@ function AnswerCard({ question, drawn }: { question: QuestionType; drawn: DrawnC
 
   return (
     <section ref={ref} className={styles.result}>
-      <div className={styles.cardSide}>
+      {/* `data-card-table` — 동화책 느낌에서 카드가 탁자 위에 놓인다 (저장 이미지와 같은 모양) */}
+      <div className={styles.cardSide} data-card-table>
         <FlipCard drawn={drawn} flipped={inView} className={styles.card} />
       </div>
 

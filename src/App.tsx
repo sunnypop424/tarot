@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
 import type { ComponentType } from 'react'
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
 
@@ -13,6 +13,8 @@ import { LangBar } from '@/components/LangBar'
 import { TabBar } from '@/components/TabBar'
 import { Splash } from '@/components/Splash'
 import { TopNav } from '@/components/TopNav'
+import { StageValance } from '@/components/StageValance'
+import { fontStack, loadWebfont } from '@/data/fonts'
 import { useSoloShell } from '@/slot/tabs'
 import { Home } from '@/screens/Home'
 import { Fortune } from '@/screens/Fortune'
@@ -168,15 +170,23 @@ function SlotLayout() {
  */
 function TarotShell() {
   const solo = useSoloShell()
-  const { look } = tarotDisplay(useSlot())
+  const { look, saveImage } = tarotDisplay(useSlot())
+  /**
+   * 동화책 느낌의 **제목 글꼴** — 저장 이미지 머리글 글꼴(`saveImage.font`)을 화면의 짧은 글(제목·질문·
+   * 배지·버튼)에도 쓴다. 긴 답 글은 본문 글꼴 그대로 — 손글씨·제목 글꼴로 열 줄 넘게 읽으면 지친다.
+   */
+  const display = look === 'storybook' && saveImage.font ? saveImage.font : undefined
+  useEffect(() => loadWebfont(display), [display])
   return (
     <QuestionsProvider>
       {/* `data-look` — 테두리 느낌 (`src/styles/look.css`) */}
-      <div className={solo ? 'app app--solo' : 'app'} data-solo-shell={solo || undefined} data-look={look}>
+      <div className={solo ? 'app app--solo' : 'app'} data-solo-shell={solo || undefined} data-look={look}
+        style={display ? ({ '--look-display': fontStack(display) } as CSSProperties) : undefined}>
         {/* 데스크톱: 상단 네비 (모바일에선 CSS 로 숨김). 모바일 도감은 하단 탭바에 있다 */}
         <TopNav />
 
         <main className="app__scroll">
+          {look === 'storybook' && <StageValance />}
           {/*
             * 타로만 셸이 다르다 — 상단 네비가 **데스크톱 전용**이라 폰에서는 고르개가
             * 안 보였다. 스크롤 안 맨 위에 두면 넓은 화면에서도 네비의 고르개와 안 겹친다

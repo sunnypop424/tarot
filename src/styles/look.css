@@ -76,3 +76,224 @@
     inset 0 0 0 3px var(--look-band),
     var(--look-drop);
 }
+
+/* ══ 포스터 무대 — 휘장 · 탁자 · 말풍선 (dino-tarot 포스터에서, 11/30) ══════════ */
+
+/* 제목 글꼴 — 짧은 글(제목·질문·배지·버튼)만. 긴 답 글은 본문 글꼴 그대로 (App.tsx) */
+.app[data-look='storybook'] {
+  --look-display-font: var(--look-display, inherit);
+}
+/*
+ * 제목 글꼴은 대개 **굵기가 하나뿐**이다(주아·원스토어 제목체). 배지·버튼이 700 을 달라고 하면 브라우저가
+ * 가짜 볼드로 획을 부풀려 뭉갠다 — 합성을 끈다. 제목 글꼴을 안 고른 슬롯은 본문 글꼴의 진짜 굵기를 쓴다.
+ */
+.app[data-look='storybook'] .q-badge,
+.app[data-look='storybook'] [data-question-text],
+.app[data-look='storybook'] [data-brand-title] .screen__lead,
+.app[data-look='storybook'] [data-fortune-hero] header .t-text-l,
+.app[data-look='storybook'] .btn--primary,
+.app[data-look='storybook'] [data-reading-text] [data-card-name] {
+  font-synthesis-weight: none;
+}
+
+/* 휘장 — 화면 맨 위 분홍 물결 커튼 (`StageValance`). 스크롤과 같이 올라간다 */
+.app[data-look='storybook'] .stage-valance {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: block;
+  pointer-events: none;
+}
+.app[data-look='storybook'] .screen {
+  padding-top: calc(var(--space-lg) + 26px);
+}
+
+/*
+ * 보라 바닥 — **위는 연분홍, 아래는 보라** 두 톤 (포스터의 분홍 배경 · 보라 식탁보 배색).
+ * 카드가 놓이는 자리에서 보라가 시작해 화면 맨 아래까지 이어진다. 처음엔 둥근 상판·천 주름으로
+ * 입체 탁자를 그렸는데 손그림 포스터 옆에서 도형을 쌓은 것처럼 보여 평면 두 톤으로 정리했다 (11/30).
+ *
+ * 어디서 시작하나 — 그 자리 요소의 `::before` 가 그린다:
+ *  - `[data-fan-table]`  질문 목록 위 카드 세 장 (카드 허리께부터)
+ *  - `[data-deck-table]` 뽑기 화면 덱 (덱 바로 위부터)
+ *  - `[data-card-table]` 결과 카드 (카드 허리께부터)
+ * 아래로는 일부러 길게(400vh) 뻗고 **화면(.screen)이 잘라 준다** — `overflow-y: clip` 은 스크롤을
+ * 만들지 않아 덧그린 만큼 화면이 길어지지 않는다. 옆으로는 화면 폭(100vw)까지 — 넓은 화면에서
+ * 콘텐츠 폭(.screen max-width)에 갇히지 않게 `.app__scroll` 이 가로만 자른다.
+ */
+.app[data-look='storybook'] .screen {
+  overflow-y: clip;
+}
+.app[data-look='storybook'] .app__scroll {
+  overflow-x: hidden;
+}
+.app[data-look='storybook'] [data-fan-table],
+.app[data-look='storybook'] [data-deck-table],
+.app[data-look='storybook'] [data-card-table] {
+  position: relative;
+  isolation: isolate;
+}
+/*
+ * 보라 바닥 — 완만한 호 + 노란 띠 한 줄. 무늬 없이 평면으로 (입체 탁자는 손그림과 안 맞았다).
+ * **타원을 화면보다 넓게(160vw) 그려 가운데만 보인다** — 화면 폭에 딱 맞춘 타원은 양끝 곡선이 급해
+ * 흘러내려 보였다(11/30). 160vw · 세로 반지름 140px 이면 화면 양끝이 가운데보다 30px 남짓 낮다
+ * (저장 이미지 `questionCard.ts` 의 호와 같은 기울기).
+ */
+.app[data-look='storybook'] [data-fan-table]::before,
+.app[data-look='storybook'] [data-deck-table]::before,
+.app[data-look='storybook'] [data-card-table]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: var(--floor-top);
+  left: calc(50% - 80vw);
+  width: 160vw;
+  height: 400vh;
+  border-top: 2px solid var(--look-ink);
+  border-radius: 50% 50% 0 0 / 140px 140px 0 0;
+  background: var(--color-primary);
+  box-shadow:
+    inset 0 8px 0 var(--look-band),
+    inset 0 10px 0 var(--look-ink);
+}
+.app[data-look='storybook'] [data-fan-table] {
+  --floor-top: 56%;
+}
+.app[data-look='storybook'] [data-deck-table] {
+  --floor-top: -14px;
+  padding-top: 22px;
+}
+.app[data-look='storybook'] [data-card-table] {
+  --floor-top: 50%;
+}
+
+/*
+ * 식탁보 위에 오는 것들은 **위치를 줘서** 식탁보 위로 올린다. 식탁보를 그리는 요소는 `isolation` 으로
+ * 쌓임 맥락을 만드는데, 그런 요소는 위치 없는 형제들보다 **나중에** 칠해진다 — 그대로 두면 뒤에 오는
+ * 글·버튼(뽑은 장수 · 결과 보기)이 식탁보 밑에 깔려 안 보였다.
+ */
+.app[data-look='storybook'] [data-on-cloth],
+.app[data-look='storybook'] [data-fan-table] ~ *,
+.app[data-look='storybook'] [data-card-table] ~ *,
+.app[data-look='storybook'] [data-deck-table] ~ *,
+.app[data-look='storybook'] .disclaimer,
+.app[data-look='storybook'] [data-fortune-empty] {
+  position: relative;
+}
+
+/* 식탁보 위 글자 — 보라 위라 밝게 (판·말풍선·버튼 안의 글자는 그 판 색을 따른다) */
+.app[data-look='storybook'] [data-fan-table] ~ p,
+.app[data-look='storybook'] [data-fortune-hero]:has([data-fan-table]) .disclaimer,
+.app[data-look='storybook'] [data-fortune-hero]:has([data-fan-table]) [data-fortune-empty],
+.app[data-look='storybook'] .screen:has([data-deck-table]) [data-on-cloth],
+.app[data-look='storybook'] .screen:has([data-card-table]) .disclaimer,
+.app[data-look='storybook'] .screen:has([data-card-table]) [data-on-cloth] {
+  color: var(--color-on-primary);
+}
+.app[data-look='storybook'] [data-on-cloth] .t-muted,
+.app[data-look='storybook'] [data-on-cloth].t-muted,
+.app[data-look='storybook'] [data-on-cloth] .btn--ghost {
+  color: var(--color-on-primary);
+}
+.app[data-look='storybook'] [data-deck-table] ~ [data-on-cloth] [data-slot-empty] {
+  border-color: var(--look-band);
+}
+
+/* 질문 목록 — 번호 배지 + 노란 동그라미 화살표 */
+.q-badge {
+  display: none;
+}
+.app[data-look='storybook'] .q-badge {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--look-ink);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-primary);
+  font-family: var(--look-display-font);
+  font-size: 15px;
+  font-weight: 700;
+}
+.app[data-look='storybook'] [data-question-text] {
+  flex: 1;
+  font-family: var(--look-display-font);
+  word-break: keep-all;
+}
+.app[data-look='storybook'] .list-row > svg {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border: 2px solid var(--look-ink);
+  border-radius: 50%;
+  background: var(--look-band);
+  color: var(--color-fg-1);
+}
+
+/* 제목 글꼴 자리 */
+.app[data-look='storybook'] [data-fortune-hero] header .t-text-l,
+.app[data-look='storybook'] .btn--primary {
+  font-family: var(--look-display-font);
+}
+
+/*
+ * 뽑기·결과 화면의 질문 — 저장 이미지와 같은 「Q」 말풍선 (`questionCard.ts`).
+ * 꼬리가 아래 덱/카드를 가리킨다.
+ */
+.app[data-look='storybook'] [data-brand-title] .screen__lead {
+  position: relative;
+  align-self: stretch;
+  margin: 20px 4px var(--space-xl);
+  padding: 16px 22px;
+  border: 2px solid var(--look-ink);
+  border-radius: 22px;
+  background: var(--color-surface);
+  box-shadow: var(--look-drop);
+  color: var(--color-fg-1);
+  font-family: var(--look-display-font);
+  font-size: var(--text-l);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.app[data-look='storybook'] [data-brand-title] .screen__lead::before {
+  content: 'Q';
+  position: absolute;
+  top: -18px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--look-ink);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+.app[data-look='storybook'] [data-brand-title] .screen__lead::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-right: 2px solid var(--look-ink);
+  border-bottom: 2px solid var(--look-ink);
+  background: var(--color-surface);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* 답 글은 어절 단위로 끊는다 — 저장 이미지와 같은 줄바꿈 */
+.app[data-look='storybook'] [data-reading-text] {
+  word-break: keep-all;
+}
+
+/* 카드 이름 — 제목 글꼴 */
+.app[data-look='storybook'] [data-reading-text] [data-card-name] {
+  font-family: var(--look-display-font);
+}

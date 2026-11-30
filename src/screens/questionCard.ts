@@ -9,7 +9,7 @@ import { CARD_RATIO } from '@/lib/card'
  * 행사 쪽이 머리·꼬리에 문구(해시태그·주최 표기)를 넣고 싶어 한다 (dino-tarot 시안, 11/30):
  *
  *     [로고]                        ← 있으면 맨 위
- *     디노팬이라면...운수대통?      ← 머리글 (슬롯 설정, 여러 줄 · `#` 줄은 해시태그 꼬리표)
+ *     디노팬이라면...운수대통!      ← 머리글 (슬롯 설정, 여러 줄 · `#` 줄은 해시태그 꼬리표)
  *     #오늘의딘세
  *     질문 (굵게, 두 줄까지)
  *     [카드]
@@ -52,6 +52,10 @@ export interface QuestionCardInput {
     pop: string
     /** 질문 「Q」 배지 — 바탕은 accent, 글자는 그 위에서 읽히는 색 */
     onAccent: string
+    /** 탁자(식탁보) — 화면 `[data-deck-table]` 과 같은 색 (primary) */
+    table: string
+    /** 휘장 — 화면 `StageValance` 와 같은 색 (wash) */
+    pop2: string
   }
   fontFamily: string
   /** 머리글 글꼴 stack — 비면 본문 글꼴 (`saveImage.font`) */
@@ -178,7 +182,9 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
    */
   const qSize = storybook ? 40 : 46
   const bubblePad = storybook ? 40 : 0
-  probe.font = `700 ${qSize}px ${ff}`
+  // 질문은 화면 말풍선과 같은 제목 글꼴 (look.css `[data-brand-title] .screen__lead`)
+  const qFont = storybook && input.headFont ? `${headWeight} ${qSize}px ${hf}` : `700 ${qSize}px ${ff}`
+  probe.font = qFont
   const qLines = wrap(probe, input.question, inner - 64 - bubblePad * 2, 2)
   const qLineH = Math.round(qSize * 1.4)
   const bubbleH = storybook ? qLines.length * qLineH + bubblePad * 2 : qLines.length * qLineH
@@ -202,11 +208,13 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   const footLines = input.footer.trim() ? input.footer.trim().split('\n').slice(0, 3) : []
   const footLineH = Math.round(footSize * 1.5)
 
-  const T = 100 // 위 여백 — 스티커 자리
+  const T = storybook ? 130 : 100 // 위 여백 — 스티커 자리 (+ 동화책이면 휘장)
   const yTitle = T
   const yQ = yTitle + titleH + (storybook ? 84 : 70) // 말풍선 위 Q 배지 자리까지
   const yCard = yQ + bubbleH + (storybook ? 72 : 52) // 말풍선 꼬리 자리까지
-  const yName = yCard + cardH + (input.card.reversed ? 64 : 0)
+  // 동화책이면 카드가 탁자 위에 놓인다 — 탁자 아랫단만큼 내려 간다
+  const tableBottom = storybook ? 24 : 0
+  const yName = yCard + cardH + tableBottom + (input.card.reversed ? 64 : 0)
   const yPanel = yName + 64
   const yFoot = yPanel + panelH + 96
   const H = yFoot + footLines.length * footLineH + 120
@@ -229,11 +237,42 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
     ctx.globalAlpha = 1
   }
 
+  // ── 휘장 — 화면 맨 위 `StageValance` 와 같은 분홍 물결 + 술 ───────────
+  if (storybook) {
+    const sw = 80
+    const band = 18
+    ctx.lineWidth = 3
+    ctx.strokeStyle = c.head
+    ctx.lineJoin = 'round'
+    for (let x = 0; x < W; x += sw) {
+      ctx.beginPath()
+      ctx.moveTo(x, band)
+      ctx.quadraticCurveTo(x + sw / 2, band + 64, x + sw, band)
+      ctx.closePath()
+      ctx.fillStyle = c.pop2
+      ctx.fill()
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(x + sw / 2, band + 34, 6, 0, Math.PI * 2)
+      ctx.fillStyle = c.line
+      ctx.fill()
+      ctx.lineWidth = 2
+      ctx.stroke()
+      ctx.lineWidth = 3
+    }
+    ctx.fillStyle = c.pop2
+    ctx.fillRect(0, 0, W, band)
+    ctx.beginPath()
+    ctx.moveTo(0, band)
+    ctx.lineTo(W, band)
+    ctx.stroke()
+  }
+
   // ── 스티커 — 포스터처럼 네 귀퉁이 ───────────────
   const S = 130
   const spots: [number, number, number][] = [
-    [40, 40, -0.17],
-    [W - 40 - S, 40, 0.17],
+    [40, storybook ? 74 : 40, -0.17],
+    [W - 40 - S, storybook ? 74 : 40, 0.17],
     [40, H - 40 - S, 0.14],
     [W - 40 - S, H - 40 - S, -0.14],
   ]
@@ -374,13 +413,48 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
     ctx.fillText('Q', qx, qy + 2)
 
     ctx.fillStyle = c.head
-    ctx.font = `700 ${qSize}px ${ff}`
+    ctx.font = qFont
     qLines.forEach((line, i) => ctx.fillText(line, W / 2, yQ + bubblePad + qLineH * (i + 0.5)))
     ctx.textBaseline = 'top'
   } else {
     ctx.fillStyle = c.head
     ctx.font = `700 ${qSize}px ${ff}`
     qLines.forEach((line, i) => ctx.fillText(line, W / 2, yQ + i * qLineH))
+  }
+
+  // ── 보라 바닥 — 화면과 같다(look.css): 카드 허리께부터 맨 아래까지, 완만한 호 + 노란 띠 ──
+  if (storybook) {
+    const top = yCard + Math.round(cardH * 0.5)
+    const lift = 44 // 호가 부푼 높이 — 가운데가 높고 양끝이 낮다
+    const curve = (dy: number) => {
+      ctx.moveTo(-10, top + lift + dy)
+      ctx.quadraticCurveTo(W / 2, top - lift + dy, W + 10, top + lift + dy)
+    }
+    ctx.save()
+    ctx.beginPath()
+    curve(0)
+    ctx.lineTo(W + 10, H + 10)
+    ctx.lineTo(-10, H + 10)
+    ctx.closePath()
+    ctx.fillStyle = c.table
+    ctx.fill()
+    ctx.clip()
+    ctx.strokeStyle = c.line
+    ctx.lineWidth = 16
+    ctx.beginPath()
+    curve(12)
+    ctx.stroke()
+    ctx.strokeStyle = c.head
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    curve(21)
+    ctx.stroke()
+    ctx.restore()
+    ctx.strokeStyle = c.head
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    curve(0)
+    ctx.stroke()
   }
 
   // ── 카드 ─────────────────────────────────────────
@@ -436,7 +510,8 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   }
 
   // ── 꼬리글 ───────────────────────────────────────
-  ctx.fillStyle = c.sub
+  // 동화책이면 꼬리글이 보라 식탁보 위다 — 밝게
+  ctx.fillStyle = storybook ? c.onAccent : c.sub
   ctx.font = `500 ${footSize}px ${ff}`
   footLines.forEach((line, i) => ctx.fillText(line, W / 2, yFoot + i * footLineH))
 

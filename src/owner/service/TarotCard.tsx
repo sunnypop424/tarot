@@ -257,7 +257,7 @@ export function SaveImageCard({ draft, patch }: { draft: Slot; patch: (change: P
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 12 }}>
         <Field label="머리글" hint="크고 굵게 · 세 줄까지">
-          <textarea value={s.header} rows={3} onChange={(e) => set({ header: e.target.value })} style={area} placeholder={'디노팬이라면...운수대통?\n#오늘의딘세'} data-save-header />
+          <textarea value={s.header} rows={3} onChange={(e) => set({ header: e.target.value })} style={area} placeholder={'디노팬이라면...운수대통!\n#오늘의딘세'} data-save-header />
         </Field>
         <Field label="머리글 글꼴" hint="동화책 테두리 슬롯이면 로고 글씨처럼 테두리·그림자가 붙어요. # 으로 시작하는 줄은 해시태그 꼬리표로 그려요.">
           <select value={s.font} onChange={(e) => set({ font: e.target.value })} style={CSS.select} data-save-font>

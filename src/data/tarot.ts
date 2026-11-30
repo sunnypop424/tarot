@@ -37,7 +37,7 @@ export interface TarotDisplay {
 
 /**
  * 저장 이미지 문구 — 줄바꿈 그대로 그린다. 머리글이 비면 로고(없으면 행사명)가 그 자리에 온다.
- * 예: 머리 "디노팬이라면...운수대통? ⏎ #오늘의딘세" · 꼬리 "#찬란한_디노의_여정 ⏎ present by.love for dino"
+ * 예: 머리 "디노팬이라면...운수대통! ⏎ #오늘의딘세" · 꼬리 "#찬란한_디노의_여정 ⏎ present by.love for dino"
  */
 export interface SaveImageText {
   header: string

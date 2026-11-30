@@ -94,7 +94,7 @@ export function CardDraw({
           phase={phase}
         />
 
-        <p className={`t-text-s t-muted ${styles.count}`}>
+        <p className={`t-text-s t-muted ${styles.count}`} data-on-cloth>
           {phase !== 'idle'
             ? t('카드를 섞고 있어요…')
             : done
@@ -103,7 +103,7 @@ export function CardDraw({
         </p>
       </div>
 
-      <div className={styles.actions}>
+      <div className={styles.actions} data-on-cloth>
         <button
           type="button"
           className={`btn btn--md btn--slight ${styles.shuffleBtn}`}

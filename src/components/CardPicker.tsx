@@ -95,16 +95,19 @@ export function CardPicker({
 
   return (
     <>
-      <DeckSpread
-        count={count}
-        taken={selected}
-        onPick={handlePick}
-        disabled={full || phase !== 'idle'}
-        phase={phase}
-      />
+      {/* `data-deck-table` — 동화책 느낌에서 덱이 보라 탁자 위에 놓인다 (look.css) */}
+      <div data-deck-table>
+        <DeckSpread
+          count={count}
+          taken={selected}
+          onPick={handlePick}
+          disabled={full || phase !== 'idle'}
+          phase={phase}
+        />
+      </div>
 
       {/* 고른 카드가 놓이는 자리 — 덱 아래 */}
-      <div className={styles.slots}>
+      <div className={styles.slots} data-on-cloth>
         {Array.from({ length: slotCount }, (_, i) => {
           const deckIndex = selected[i]
           // 날아오는 중인 슬롯은 아직 비어 있어야 한다 (날아가는 카드가 그 자리를 덮는다)
@@ -131,6 +134,7 @@ export function CardPicker({
                 ) : (
                   <div
                     className={`${styles.slotEmpty} ${incoming ? styles['slotEmpty--incoming'] : ''}`}
+                    data-slot-empty
                   />
                 )}
               </div>

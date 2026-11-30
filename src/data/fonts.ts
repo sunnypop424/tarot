@@ -58,6 +58,14 @@ export const WEBFONTS = {
     href: 'https://fonts.googleapis.com/css2?family=Jua&display=swap',
   },
 
+  /** 원스토어 모바일고딕 제목체 — 깔끔한 굵은 제목용, 한 굵기 (dino-tarot) */
+  oneTitle: {
+    label: '원스토어 모바일고딕 제목체 (깔끔 · 제목용)',
+    stack: "'ONE-Mobile-Title', 'Pretendard', sans-serif",
+    family: 'ONE-Mobile-Title',
+    faces: [{ href: 'https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/ONE-Mobile-Title.woff', weight: 400, format: 'woff' }],
+  },
+
   // ── 손글씨 (롤링페이퍼 쪽지용 — 방문자가 고른다) ──────────────
   nanumPen: {
     label: '나눔손글씨 펜',

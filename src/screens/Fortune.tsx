@@ -43,7 +43,7 @@ export function Fortune() {
             {/* 상단 네비가 로고를 이미 싣는 넓은 화면(탭이 둘 이상)에선 CSS 가 숨긴다 — 중복 */}
             <Logo className={`${styles.heroLogo} ${solo ? styles.heroLogoAlways : ''}`} />
             {onlyQuestions && (
-              <div className={styles.fan} aria-hidden="true">
+              <div className={styles.fan} aria-hidden="true" data-fan-table>
                 {[0, 1, 2].map((i) => (
                   <span key={i} className={`play-card ${styles.fanCard}`}>
                     <CardBack />
@@ -99,14 +99,20 @@ export function Fortune() {
             </ul>
           ) : (
             <ul className="stack">
-              {questions.map(({ id, question }) => (
+              {questions.map(({ id, question }, n) => (
                 <li key={id}>
                   <button
                     type="button"
                     className="surface surface--outlined list-row"
                     onClick={() => go(`question/${id}`)}
                   >
-                    <span className="t-text-m">{question}</span>
+                    {/* 동화책 느낌에서만 보이는 번호 배지 (look.css) */}
+                    <span className="q-badge" aria-hidden="true">
+                      Q{n + 1}
+                    </span>
+                    <span className="t-text-m" data-question-text>
+                      {question}
+                    </span>
                     <ChevronRight
                       size={20}
                       strokeWidth={2}
