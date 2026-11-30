@@ -16,13 +16,18 @@ export type ShufflePhase = 'idle' | 'gather' | 'deal'
  * 크기·줄수는 "작은 기기(375×667)에서도 덱 + 슬롯 + CTA 가 한 화면에 들어온다"를
  * 만족하도록 잡았다. 이 제약이 깨지면 카드를 더 줄이기보다 줄당 장수를 늘릴 것.
  */
-const CARD_W = 56
 /**
- * 비율은 `lib/card.ts` 가 단일 소스다.
- * 예전엔 여기 `(CARD_W * 5) / 3` 이 박혀 있었는데, 카드 비율을 63×88 로 바꾸자
- * **CSS 만 따라오고 이 값은 옛 비율로 남아** 줄 높이·피벗이 실제 카드와 어긋났다.
+ * 덱 카드 크기 — 슬롯이 고른다 (`slot.tarot.deckSize`).
+ *  - `normal` 56px — 처음 값. 겹침 52.
+ *  - `large`  72px — 질문 목록의 카드 세 장과 같은 크기. 카드 뒷면이 행사의 얼굴인 슬롯용(dino-tarot).
+ *    카드가 커진 만큼 **줄끼리 더 겹쳐**(82) 덱 전체 높이는 거의 그대로다 — 한 화면 제약 유지.
  */
-const CARD_H = CARD_W / CARD_RATIO
+export type DeckSize = 'normal' | 'large'
+const SIZES: Record<DeckSize, { w: number; overlap: number }> = {
+  normal: { w: 56, overlap: 52 },
+  large: { w: 72, overlap: 82 },
+}
+
 /** 부채꼴 반쪽이 차지할 수 있는 최대 폭 (모바일 360px 기준, 좌우 패딩 제외) */
 const HALF_SPAN = 140
 /** 한 줄 부채꼴의 최대 벌어짐 각도 */
@@ -35,13 +40,26 @@ const MAX_ANGLE_RAD = (MAX_ANGLE * Math.PI) / 180
  * 이때 이웃 카드 간 겹침 노출 폭은 R * Δθ 로 자동 결정된다 (8장 기준 약 38px).
  */
 const RADIUS = HALF_SPAN / Math.sin(MAX_ANGLE_RAD)
-/** transform-origin 의 y (카드 상단 기준) — 카드 중심에서 R 만큼 아래 */
-const PIVOT = RADIUS + CARD_H / 2
 /** 양 끝 카드가 아래로 처지는 양 */
 const ARC_DIP = RADIUS * (1 - Math.cos(MAX_ANGLE_RAD))
-const ROW_H = Math.round(CARD_H + 20 + ARC_DIP)
-/** 줄끼리 세로로 겹치는 양 — 덱 + 슬롯이 모바일 한 화면에 들어와야 한다 */
-const ROW_OVERLAP = 52
+
+/**
+ * 크기에서 나머지를 잰다. 비율은 `lib/card.ts` 가 단일 소스다 — 예전엔 `(CARD_W * 5) / 3` 이 박혀
+ * 있었는데, 카드 비율을 63×88 로 바꾸자 **CSS 만 따라오고 이 값은 옛 비율로 남아** 줄 높이·피벗이
+ * 실제 카드와 어긋났다.
+ */
+function geometry(size: DeckSize) {
+  const { w, overlap } = SIZES[size]
+  const h = w / CARD_RATIO
+  return {
+    cardW: w,
+    /** transform-origin 의 y (카드 상단 기준) — 카드 중심에서 R 만큼 아래 */
+    pivot: RADIUS + h / 2,
+    rowH: Math.round(h + 20 + ARC_DIP),
+    /** 줄끼리 세로로 겹치는 양 — 덱 + 슬롯이 모바일 한 화면에 들어와야 한다 */
+    overlap,
+  }
+}
 
 /** 한 줄에 12장을 넘기면 노출 폭이 너무 좁아 고르기 어렵다 */
 const MAX_PER_ROW = 12
@@ -99,13 +117,16 @@ interface DeckSpreadProps {
   /** 슬롯이 다 찼거나 셔플 중이면 고를 수 없다 */
   disabled: boolean
   phase: ShufflePhase
+  /** 카드 크기 — 기본 normal */
+  size?: DeckSize
 }
 
 /**
  * 뒷면 카드를 부채꼴 여러 줄로 펼친다. 사용자는 뒷면만 보므로 무엇을 고를지 알 수 없다.
  * 고르지 않은 카드는 끝까지 공개하지 않는다 (PLANNING.md §2).
  */
-export function DeckSpread({ count, taken, onPick, disabled, phase }: DeckSpreadProps) {
+export function DeckSpread({ count, taken, onPick, disabled, phase, size = 'normal' }: DeckSpreadProps) {
+  const g = geometry(size)
   const t = useT()
   const maxRows = useMaxRows()
   const fullRow = perRow(count, maxRows)
@@ -127,10 +148,10 @@ export function DeckSpread({ count, taken, onPick, disabled, phase }: DeckSpread
       className={styles.rows}
       style={
         {
-          '--card-w': `${CARD_W}px`,
-          '--pivot': `${PIVOT}px`,
-          '--row-h': `${ROW_H}px`,
-          '--row-overlap': `${-ROW_OVERLAP}px`,
+          '--card-w': `${g.cardW}px`,
+          '--pivot': `${g.pivot}px`,
+          '--row-h': `${g.rowH}px`,
+          '--row-overlap': `${-g.overlap}px`,
         } as CSSProperties
       }
     >

@@ -1,3 +1,5 @@
+import { tarotDisplay } from '@/data/tarot'
+import { useSlot } from '@/slot/SlotProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { X } from 'lucide-react'
@@ -44,6 +46,7 @@ export function CardPicker({
   phase,
 }: CardPickerProps) {
   const t = useT()
+  const slot = useSlot()
   const slotRefs = useRef<(HTMLDivElement | null)[]>([])
   const [flight, setFlight] = useState<Flight | null>(null)
   /** 두 번째 프레임에 목적지로 transform 을 걸어야 트랜지션이 산다 */
@@ -98,6 +101,7 @@ export function CardPicker({
       {/* `data-deck-table` — 동화책 느낌에서 덱이 보라 탁자 위에 놓인다 (look.css) */}
       <div data-deck-table>
         <DeckSpread
+          size={tarotDisplay(slot).deckSize}
           count={count}
           taken={selected}
           onPick={handlePick}

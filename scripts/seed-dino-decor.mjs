@@ -101,6 +101,8 @@ const tarot = {
   look: 'storybook',
   // 질문 결과 키워드 칩 끔 — 고객 요청(11/30)
   keywords: false,
+  // 뽑기 화면 덱 카드를 크게 — 카드 뒷면이 행사의 얼굴이다 (고객 요청, 11/30)
+  deckSize: 'large',
   // 화면 맨 아래 면책 문구 밑 크레딧 — 고객 요청(11/30)
   credit: '그림 : 한결이 (@DDDDDDDDDDINO)\npresent by.love for dino',
   // 저장 이미지 머리·꼬리 — 고객 시안(이미지저장예시.jpg) 문구 그대로

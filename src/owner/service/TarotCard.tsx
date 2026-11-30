@@ -226,6 +226,14 @@ export function DecorCard({ draft, patch }: { draft: Slot; patch: (change: Parti
         </Field>
       </div>
       <div style={{ marginTop: 14 }}>
+        <Field label="덱 카드 크기" hint="뽑기 화면에 펼치는 카드 뒷면 크기예요. 크게 하면 줄끼리 더 겹쳐서 덱 높이는 거의 그대로예요.">
+          <select value={d.deckSize} onChange={(e) => patch({ deckSize: e.target.value as TarotDisplay['deckSize'] })} style={CSS.select} data-deck-size>
+            <option value="normal">기본</option>
+            <option value="large">크게 (질문 목록 카드와 같은 크기)</option>
+          </select>
+        </Field>
+      </div>
+      <div style={{ marginTop: 14 }}>
         <Field label="화면 아래 크레딧" hint="「타로는 재미와 성찰을 위한 것이에요.」 밑에 작게 나와요. 줄을 바꾸면 화면에서도 바뀌어요.">
           <textarea
             value={d.credit}
