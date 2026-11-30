@@ -11,12 +11,11 @@
 
 /* ── 히어로 — 기본 운세를 다 껐거나 탭이 하나뿐일 때 (Fortune.tsx 머리말) ───────── */
 
-/* 홈(`Home.module.css .home`)과 같은 규칙: 남으면 세로 가운데, 넘치면 위로 붙인다 */
+/* 위에서부터 쌓는다 — 로고 자리가 뽑기·결과 화면과 같아야 한다(세로 가운데로 두면 화면마다 로고 높이가 달랐다, 11/30) */
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
   min-height: 100%;
 }
 
@@ -39,16 +38,6 @@
   gap: var(--space-xs);
   margin-bottom: var(--space-xl);
   text-align: center;
-}
-
-.heroLogo {
-  margin-bottom: var(--space-base);
-}
-/* 넓은 화면 — 상단 네비 브랜드에 이미 로고가 있다 (홈과 같다). 탭이 하나뿐이면 네비가 없어 남긴다 */
-@media (min-width: 720px) {
-  .heroLogo:not(.heroLogoAlways) {
-    display: none;
-  }
 }
 
 /* 카드 세 장 부채 — 장식. 테마 카드 뒷면을 그대로 쓴다 */

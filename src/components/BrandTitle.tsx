@@ -30,8 +30,8 @@ export function BrandTitle({ title, children }: { title: string; children?: Reac
     <header className={styles.head} data-brand-title>
       <h1 className="sr-only">{title}</h1>
       <DecorStickers variant="title" />
-      {/* 뽑기 화면은 덱이 주인공이다 — 히어로용으로 크게 잡은 로고가 덱을 밀어내지 않게 상한 */}
-      <Logo className={`${styles.logo} ${solo ? styles.always : ''}`} maxHeight={56} />
+      {/* 세 화면(질문 목록·뽑기·결과) 같은 크기 — 덱을 밀어내지 않을 만큼 상한 (11/30) */}
+      <Logo className={`${styles.logo} ${solo ? styles.always : ''}`} maxHeight={72} />
       {children}
     </header>
   )

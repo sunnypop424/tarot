@@ -8,8 +8,8 @@ import styles from './DecorStickers.module.css'
  *
  * 포스터 네 귀퉁이에 캐릭터 얼굴이 앉아 있는 것처럼, **판의 귀퉁이**에 앉힌다. 화면을 가리지
  * 않게 장식 자리에만 둔다:
- *  - `hero` — 질문 목록 위 히어로(로고·카드 세 장) 네 귀퉁이 (+ 다섯·여섯째는 양옆 가운데)
- *  - `title` — 뽑기·결과 화면 로고 양옆에 두 장
+ *  - `title` — 로고 양옆에 앞의 두 장 (질문 목록·뽑기·결과 세 화면 같은 자리 — `BrandTitle`)
+ *  - `hero` — 질문 목록 히어로 아래 귀퉁이에 셋째·넷째 (+ 다섯·여섯째는 양옆 가운데)
  *
  * 순전히 장식이라 누를 수 없고(`pointer-events: none`) 화면 읽기에서도 빠진다.
  * 그림은 `background-image` 로 그린다 — 슬롯 이미지라 길게 눌러 저장되면 안 된다 (CLAUDE.md).
@@ -17,12 +17,13 @@ import styles from './DecorStickers.module.css'
  */
 export function DecorStickers({ variant }: { variant: 'hero' | 'title' }) {
   const list = tarotDisplay(useSlot()).stickers
-  const shown = variant === 'title' ? list.slice(0, 2) : list
+  // 앞의 두 장(왼쪽 위·오른쪽 위)은 늘 `title` 이 로고 양옆에 단다 — 히어로는 셋째부터 (아래 귀퉁이·양옆)
+  const shown = list.map((src, at) => ({ src, at })).filter(({ at }) => (variant === 'title' ? at < 2 : at >= 2))
   if (shown.length === 0) return null
   return (
     <div className={`${styles.layer} ${styles[variant]}`} aria-hidden="true" data-decor-stickers={variant}>
-      {shown.map((src, i) => (
-        <span key={`${i}-${src}`} className={styles.sticker} data-at={i} style={{ backgroundImage: cssUrl(src) }} />
+      {shown.map(({ src, at }) => (
+        <span key={`${at}-${src}`} className={styles.sticker} data-at={at} style={{ backgroundImage: cssUrl(src) }} />
       ))}
     </div>
   )

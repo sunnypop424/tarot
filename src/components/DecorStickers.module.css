@@ -59,7 +59,7 @@
 
 /* ── 제목 — 로고 양옆 두 장 ── */
 .title {
-  --sticker-size: 40px;
+  --sticker-size: 52px;
 }
 .title .sticker[data-at='0'] { top: -4px; left: 8%; --tilt: -10deg; }
 .title .sticker[data-at='1'] { top: -4px; right: 8%; --tilt: 10deg; animation-delay: -1.6s; }

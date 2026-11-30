@@ -207,6 +207,11 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   const footSize = 28
   const footLines = input.footer.trim() ? input.footer.trim().split('\n').slice(0, 3) : []
   const footLineH = Math.round(footSize * 1.5)
+  // 꼬리글도 `#` 줄은 해시태그 꼬리표 — 머리글 꼬리표보다 작게 (고객 요청, 11/30)
+  const footTagSize = 26
+  const footTagH = 46
+  const footH = (line: string) => (isTag(line) ? footTagH + 18 : footLineH)
+  const footTotal = footLines.reduce((sum, l) => sum + footH(l), 0)
 
   const T = storybook ? 130 : 100 // 위 여백 — 스티커 자리 (+ 동화책이면 휘장)
   const yTitle = T
@@ -217,7 +222,7 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   const yName = yCard + cardH + tableBottom + (input.card.reversed ? 64 : 0)
   const yPanel = yName + 64
   const yFoot = yPanel + panelH + 96
-  const H = yFoot + footLines.length * footLineH + 120
+  const H = yFoot + footTotal + 120
 
   const canvas = document.createElement('canvas')
   canvas.width = W
@@ -268,24 +273,7 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
     ctx.stroke()
   }
 
-  // ── 스티커 — 포스터처럼 네 귀퉁이 ───────────────
-  const S = 130
-  const spots: [number, number, number][] = [
-    [40, storybook ? 74 : 40, -0.17],
-    [W - 40 - S, storybook ? 74 : 40, 0.17],
-    [40, H - 40 - S, 0.14],
-    [W - 40 - S, H - 40 - S, -0.14],
-  ]
-  stickers.forEach((img, i) => {
-    if (!img) return
-    const [x, y, rot] = spots[i]
-    const h = Math.round((img.naturalHeight / img.naturalWidth) * S)
-    ctx.save()
-    ctx.translate(x + S / 2, y + S / 2)
-    ctx.rotate(rot)
-    ctx.drawImage(img, -S / 2, -h / 2, S, h)
-    ctx.restore()
-  })
+  const S = 130 // 스티커 한 변 — 로고 폭 상한에도 쓴다
 
   // ── 로고 ─────────────────────────────────────────
   ctx.textAlign = 'center'
@@ -510,10 +498,55 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   }
 
   // ── 꼬리글 ───────────────────────────────────────
-  // 동화책이면 꼬리글이 보라 식탁보 위다 — 밝게
-  ctx.fillStyle = storybook ? c.onAccent : c.sub
-  ctx.font = `500 ${footSize}px ${ff}`
-  footLines.forEach((line, i) => ctx.fillText(line, W / 2, yFoot + i * footLineH))
+  // 동화책이면 꼬리글이 보라 바닥 위다 — 글자는 밝게, `#` 줄은 노란 꼬리표
+  let fy = yFoot
+  for (const line of footLines) {
+    if (isTag(line)) {
+      ctx.font = `${headWeight} ${footTagSize}px ${hf}`
+      const tw = Math.ceil(ctx.measureText(line).width) + 40
+      const x = (W - tw) / 2
+      ctx.save()
+      ctx.globalAlpha = 0.82
+      ctx.fillStyle = c.head
+      roundRect(ctx, x, fy + 4, tw, footTagH, footTagH / 2)
+      ctx.fill()
+      ctx.restore()
+      ctx.fillStyle = c.line
+      roundRect(ctx, x, fy, tw, footTagH, footTagH / 2)
+      ctx.fill()
+      ctx.strokeStyle = c.head
+      ctx.lineWidth = 3
+      roundRect(ctx, x, fy, tw, footTagH, footTagH / 2)
+      ctx.stroke()
+      ctx.fillStyle = c.head
+      ctx.textBaseline = 'middle'
+      ctx.fillText(line, W / 2, fy + footTagH / 2 + 2)
+      ctx.textBaseline = 'top'
+    } else {
+      ctx.fillStyle = storybook ? c.onAccent : c.sub
+      ctx.font = `500 ${footSize}px ${ff}`
+      ctx.fillText(line, W / 2, fy)
+    }
+    fy += footH(line)
+  }
+
+  // ── 스티커 — 포스터처럼 네 귀퉁이. **맨 마지막에** 그린다 — 보라 바닥이 아래 두 장을 덮었다 ──
+  const spots: [number, number, number][] = [
+    [40, storybook ? 74 : 40, -0.17],
+    [W - 40 - S, storybook ? 74 : 40, 0.17],
+    [40, H - 40 - S, 0.14],
+    [W - 40 - S, H - 40 - S, -0.14],
+  ]
+  stickers.forEach((img, i) => {
+    if (!img) return
+    const [x, y, rot] = spots[i]
+    const h = Math.round((img.naturalHeight / img.naturalWidth) * S)
+    ctx.save()
+    ctx.translate(x + S / 2, y + S / 2)
+    ctx.rotate(rot)
+    ctx.drawImage(img, -S / 2, -h / 2, S, h)
+    ctx.restore()
+  })
 
   return mint(canvas)
 }

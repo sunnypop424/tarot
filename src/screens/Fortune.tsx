@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react'
 
 import { CardBack } from '@/components/CardBack'
 import { DecorStickers } from '@/components/DecorStickers'
-import { Logo } from '@/components/Logo'
+import { BrandTitle } from '@/components/BrandTitle'
 import { StarField } from '@/components/StarField'
 import { TOPIC_CATEGORIES } from '@/data/categories'
 import { useBrandHero } from '@/slot/tabs'
@@ -31,17 +31,20 @@ export function Fortune() {
   const { questions, status } = useQuestions()
   // 최고관리자가 끈 주제별 운세는 빠진다 — 다 끄면 질문 타로만 남는다 (`src/data/tarot.ts`)
   const topics = shownCategories(useSlot(), TOPIC_CATEGORIES)
-  const { solo, onlyQuestions, hero } = useBrandHero()
+  const { onlyQuestions, hero } = useBrandHero()
 
   return (
     <div className={`screen ${hero ? styles.hero : ''}`} data-fortune-hero={hero || undefined}>
       {hero ? (
         <>
           <StarField className={styles.stars} />
+          {/*
+            * 로고 + 위쪽 스티커(곰·별)는 뽑기·결과 화면과 **같은 부품**(`BrandTitle`) — 세 화면에서
+            * 크기·자리가 같아야 화면을 넘길 때 머리가 흔들리지 않는다 (11/30). 아래쪽 스티커만 히어로가 단다.
+            */}
+          <BrandTitle title={t('질문 타로')} />
           <header className={styles.heroHead}>
             <DecorStickers variant="hero" />
-            {/* 상단 네비가 로고를 이미 싣는 넓은 화면(탭이 둘 이상)에선 CSS 가 숨긴다 — 중복 */}
-            <Logo className={`${styles.heroLogo} ${solo ? styles.heroLogoAlways : ''}`} />
             {onlyQuestions && (
               <div className={styles.fan} aria-hidden="true" data-fan-table>
                 {[0, 1, 2].map((i) => (
