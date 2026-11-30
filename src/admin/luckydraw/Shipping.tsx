@@ -4,6 +4,7 @@ import { repo } from '@/lib/repo'
 import { SearchBox } from '../SearchBox'
 import type { ShippingEntry } from '@/lib/repo'
 import { useSlot } from '@/slot/SlotProvider'
+import { luckydrawDisplay } from '@/data/luckydraw'
 import { confirmAction, toast } from '../AdminFeedback'
 import { downloadCsv, when } from '../csv'
 import { useT } from '@/i18n'
@@ -20,6 +21,8 @@ export function Shipping() {
   const t = useT()
   const slot = useSlot()
   const slug = slot.slug
+  /** 슬롯이 바꾼 주소 칸 이름(예: 주소 및 통관번호) — 방문자가 본 말과 같게 */
+  const addressLabel = luckydrawDisplay(slot).addressLabel
 
   const [list, setList] = useState<ShippingEntry[] | null>(null)
   const [query, setQuery] = useState('')
@@ -35,7 +38,7 @@ export function Shipping() {
 
   function download() {
     if (!list?.length) return
-    const header = ['이름', '연락처', '주소', '상품', '제출시각']
+    const header = ['이름', '연락처', addressLabel || '주소', '상품', '제출시각']
     const rows = list.map((e) => [
       e.name,
       e.phone,
@@ -152,7 +155,7 @@ export function Shipping() {
                   <div className="ad-table__head">
                     <span>{t('이름')}</span>
                     <span>{t('연락처')}</span>
-                    <span>{t('주소')}</span>
+                    <span>{addressLabel || t('주소')}</span>
                     <span>{t('당첨 상품')}</span>
                     <span>{t('제출')}</span>
                   </div>

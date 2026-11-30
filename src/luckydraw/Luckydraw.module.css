@@ -243,6 +243,13 @@
   color: var(--ld-sub-fg, var(--color-primary-soft));
 }
 
+/* 잠긴 '처음으로'(배송지 먼저 — `requireShipping`) — 위 규칙이 `.btn:disabled` 회색을 덮어
+   잠겨도 멀쩡해 보였다. 주요 버튼처럼 같은 색을 흐리게 둔다 */
+.reveal :global(.btn--slight):disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 /* 비활성 주요 버튼 — 회색으로 비우지 말고 **흐려진 주요 버튼**으로 (빈 느낌 제거) */
 .controls :global(.btn--primary):disabled,
 .reveal :global(.btn--primary):disabled,

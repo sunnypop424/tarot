@@ -458,6 +458,8 @@ export const EN: Record<string, string> = {
   '다른 질문 보기': 'See other questions',
   '홈으로': 'Home',
   '배송지 입력': 'Enter shipping details',
+  '입력 완료': 'Submitted',
+  '배송지를 입력하면 처음으로 돌아갈 수 있어요.': 'Enter your shipping details to go back to the start.',
   '바꾸지 못했어요': "We couldn't change it",
   '오늘 함께해 주신 분들': 'Everyone who joined us today',
   '화면에서 만나요!': 'See you on screen!',

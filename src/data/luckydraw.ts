@@ -39,6 +39,23 @@ export interface LuckydrawDisplay {
   drawLabel: string
   /** 마감됐을 때 방문자에게 보이는 문구 */
   closedText: string
+  /**
+   * 배송지 입력 창의 **주소 칸 이름** — 비우면 기본 '주소'.
+   *
+   * 해외 배송이 섞인 행사는 같은 칸에 통관번호까지 받는다('주소 및 통관번호'). 칸을 하나 더
+   * 만들지 않은 이유: 받는 값(`shipping_entries.address`)·CSV·주최자 표가 전부 한 칸이라
+   * 이름만 바꾸면 끝나고, 통관번호가 필요 없는 슬롯엔 아무것도 안 늘어난다.
+   * 주최자 배송 목록·CSV 머리글도 같은 이름을 쓴다.
+   */
+  addressLabel: string
+  /**
+   * **배송 상품이 나오면 배송지를 넣어야 '처음으로' 가 풀린다.**
+   *
+   * 부스 태블릿이라 방문자가 '처음으로' 를 먼저 누르면 그 결과 화면은 다시 못 연다 —
+   * 배송 상품을 뽑고 주소를 안 남긴 채 떠나면 주최자가 보낼 곳이 없다. 끄면 지금처럼
+   * 두 버튼이 다 열려 있다(배송을 현장 수령으로 돌리는 행사도 있어서 기본은 끔).
+   */
+  requireShipping: boolean
 
   /**
    * 화면 오른쪽 아래에 아주 흐리게 들어가는 제작사 표기 (원본의 Copyright 자리).
@@ -254,7 +271,7 @@ export const LUCKYDRAW_GROUPS: {
     | 'boxRadius' | 'boxPadding' | 'boxTopMargin' | 'buttonRadius' | 'subBtn'
     | 'font' | 'background' | 'texts' | 'cover' | 'badge' | 'footer' | 'shadow' | 'modal'
     | 'noBorder' | 'highNoBorder' | 'counter' | 'badgeStyle' | 'boxBorder' | 'point'
-    | 'secretPass' | 'boxTopImage'
+    | 'secretPass' | 'boxTopImage' | 'requireShipping'
   )[]
 }[] = [
   // ── 박스 (사진 위에 뜨는 상자) — 배경·테두리·둥글기·여백·그림자 한자리에 ──
@@ -274,7 +291,7 @@ export const LUCKYDRAW_GROUPS: {
       { key: 'primary', label: '배경색', part: 'button' },
       { key: 'onPrimary', label: '글자색', part: 'button' },
     ],
-    extras: ['buttonRadius', 'subBtn', 'texts'],
+    extras: ['buttonRadius', 'subBtn', 'texts', 'requireShipping'],
   },
   // ── 수량 카운터 (가운데 큰 알약) — 배경·테두리·그림자색 ──
   {
@@ -367,6 +384,8 @@ export const DEFAULT_DISPLAY: LuckydrawDisplay = {
   lowStockThreshold: 50,
   drawLabel: 'DRAW!',
   closedText: '럭키드로우가 마감됐어요',
+  addressLabel: '',
+  requireShipping: false,
   footerNote: '',
   // 원본 빌더의 기본값 그대로 (160px / 2rem)
   boxTopMargin: 160,
@@ -436,6 +455,8 @@ export function luckydrawDisplay(slot: Slot): LuckydrawDisplay {
         : saved.lowStockThreshold,
     drawLabel: saved.drawLabel || DEFAULT_DISPLAY.drawLabel,
     closedText: saved.closedText || DEFAULT_DISPLAY.closedText,
+    addressLabel: typeof saved.addressLabel === 'string' ? saved.addressLabel.trim() : '',
+    requireShipping: saved.requireShipping === true,
     // 빈 문자열은 "안 그린다" 는 뜻이라 살려야 한다 (|| 로 기본값을 덮으면 그 의도가 사라진다)
     footerNote: saved.footerNote ?? DEFAULT_DISPLAY.footerNote,
     // 0 은 유효한 값이다 (박스를 맨 위에 붙임) — ?? 로 기본값에 먹히면 안 된다

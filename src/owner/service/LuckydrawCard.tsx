@@ -186,6 +186,12 @@ export function LuckydrawExtra({
         <>
           {text('추첨 버튼 문구', d.drawLabel, (v) => patchLd({ drawLabel: v }))}
           {text('마감 문구', d.closedText, (v) => patchLd({ closedText: v }))}
+          {text(
+            '배송지 주소 칸 이름',
+            d.addressLabel,
+            (v) => patchLd({ addressLabel: v }),
+            '비우면 "주소" — 예: 주소 및 통관번호',
+          )}
         </>
       )
     case 'cover':
@@ -328,6 +334,22 @@ export function LuckydrawExtra({
      * (대개 흰색)이라, **덮여 있는 동안 테두리가 커버 둘레에 얇은 링으로 새어 보인다.**
      * 그 링만 없애려고 위 토글을 켜면 안 덮인 상품 타일 테두리까지 같이 사라진다.
      */
+    case 'requireShipping':
+      return (
+        <label
+          className="field"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+        >
+          <input
+            type="checkbox"
+            checked={d.requireShipping}
+            onChange={(e) => patchLd({ requireShipping: e.target.checked })}
+          />
+          <span className="field__label" style={{ margin: 0 }}>
+            배송 상품이 있으면 배송지를 넣어야 '처음으로'가 눌려요
+          </span>
+        </label>
+      )
     case 'highNoBorder':
       return (
         <label

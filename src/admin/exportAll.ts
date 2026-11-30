@@ -1,5 +1,6 @@
 import { repo } from '@/lib/repo'
 import { RARITY_LABEL } from '@/data/photocard'
+import { luckydrawDisplay } from '@/data/luckydraw'
 import type { ServiceId } from '@/data/services'
 import type { Slot } from '@/types/slot'
 
@@ -111,7 +112,7 @@ const SHEETS: Record<ServiceId, (slot: Slot) => Promise<Sheet[]>> = {
     if (shipping.length)
       out.push({
         name: '배송',
-        header: ['이름', '연락처', '주소', '상품', '제출시각'],
+        header: ['이름', '연락처', luckydrawDisplay(slot).addressLabel || '주소', '상품', '제출시각'],
         rows: shipping.map((e) => [
           e.name,
           e.phone,

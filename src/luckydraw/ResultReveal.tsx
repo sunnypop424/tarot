@@ -53,6 +53,8 @@ export function ResultReveal({
   const [scratching, setScratching] = useState<number[]>([])
   const [summary, setSummary] = useState(startAtSummary)
   const [shipping, setShipping] = useState(false)
+  /** 배송지를 보냈나 — `requireShipping` 슬롯에서 '처음으로' 잠금을 푼다 */
+  const [shipped, setShipped] = useState(false)
   const [celebrate, setCelebrate] = useState(false)
 
   const isHigh = useCallback(
@@ -90,6 +92,8 @@ export function ResultReveal({
   }, [results])
 
   const needsShipping = grouped.some((p) => p.requiresShipping)
+  /** 배송지를 넣기 전엔 '처음으로' 를 잠근다 — 슬롯이 켠 경우만 (`requireShipping`) */
+  const finishLocked = needsShipping && display.requireShipping && !shipped
 
   if (summary) {
     return (
@@ -146,10 +150,23 @@ export function ResultReveal({
         <div className={styles.revealFoot} data-row={needsShipping || undefined}>
           {needsShipping ? (
             <>
-              <button type="button" className="btn btn--primary" onClick={() => setShipping(true)}>
-                {t('배송지 입력')}
+              {/* 보낸 뒤엔 다시 못 연다 — 같은 주소가 두 줄 쌓이면 주최자가 두 번 보낸다 */}
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => setShipping(true)}
+                disabled={shipped}
+                data-ship-open
+              >
+                {shipped ? t('입력 완료') : t('배송지 입력')}
               </button>
-              <button type="button" className="btn btn--slight" onClick={onFinish}>
+              <button
+                type="button"
+                className="btn btn--slight"
+                onClick={onFinish}
+                disabled={finishLocked}
+                data-finish
+              >
                 {t('처음으로')}
               </button>
             </>
@@ -160,6 +177,12 @@ export function ResultReveal({
           )}
         </div>
 
+        {finishLocked && (
+          <p className="t-text-xs t-muted" style={{ textAlign: 'center', marginTop: 8 }} data-finish-hint>
+            {t('배송지를 입력하면 처음으로 돌아갈 수 있어요.')}
+          </p>
+        )}
+
         {shipping && (
           <ShippingForm
             slug={slug}
@@ -167,6 +190,8 @@ export function ResultReveal({
               .filter((p) => p.requiresShipping)
               .map((p) => ({ rank: p.rank, name: p.name, count: p.count }))}
             hideRank={displayMode === 'prize'}
+            addressLabel={display.addressLabel}
+            onSubmitted={() => setShipped(true)}
             onClose={() => setShipping(false)}
           />
         )}

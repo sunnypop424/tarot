@@ -16,6 +16,10 @@ interface Props {
    * 주최자·스태프는 어느 등수 상품을 보내야 하는지 알아야 한다.
    */
   hideRank?: boolean
+  /** 주소 칸 이름 — 슬롯이 바꿨으면 그 말('주소 및 통관번호' 등), 비면 기본 '주소' */
+  addressLabel?: string
+  /** 보내기가 성공했을 때 — 결과 화면이 '처음으로' 잠금을 푼다 (`requireShipping`) */
+  onSubmitted?: () => void
   onClose: () => void
 }
 
@@ -26,7 +30,14 @@ interface Props {
  * 과해 보이지만, 읽기를 열면 그 슬롯 당첨자 전원의 이름·연락처·주소가 anon 키로 긁힌다 —
  * 그 위험에 비하면 "제출 후 수정 불가" 는 싸다 (틀리면 스태프에게 말하면 된다).
  */
-export function ShippingForm({ slug, prizes, hideRank = false, onClose }: Props) {
+export function ShippingForm({
+  slug,
+  prizes,
+  hideRank = false,
+  addressLabel,
+  onSubmitted,
+  onClose,
+}: Props) {
   const t = useT()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -51,6 +62,7 @@ export function ShippingForm({ slug, prizes, hideRank = false, onClose }: Props)
         prizes,
       })
       setDone(true)
+      onSubmitted?.()
     } catch {
       setError(t('보내지 못했어요. 스태프에게 알려주세요.'))
     } finally {
@@ -115,7 +127,7 @@ export function ShippingForm({ slug, prizes, hideRank = false, onClose }: Props)
             </label>
 
             <label className={styles.field}>
-              <span className="t-text-xs t-muted">{t('주소')}</span>
+              <span className="t-text-xs t-muted">{addressLabel || t('주소')}</span>
               <textarea
                 className="textarea"
                 rows={3}
