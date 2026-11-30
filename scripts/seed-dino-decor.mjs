@@ -6,10 +6,10 @@
  *   node scripts/seed-dino-decor.mjs <자산 폴더> --apply    ← 그림 올리고 슬롯을 고친다
  *
  * 자산 폴더: bear.png · star.png · dog.png · monkey.png (포스터 네 귀퉁이 캐릭터를 투명 PNG 로 오린 것)
- * + pattern.png (반짝이·달 무늬 타일, 520px = 화면 260px).
+ * + pattern.png (반짝이·달 무늬 타일, 640px = 화면 320px). **성기고 옅게** — 촘촘하면 화려해서 카드가
+ *   안 보인다는 피드백(11/30)으로 반짝이 4 · 달 2 · 점 4, 불투명도 절반 남짓으로 줄였다.
  *
- * 색은 포스터에서 뽑았다 — 바탕 분홍 #f0a3c7(→ #f2a9cb: 휘도 0.488 이라 `isLight` 경계 0.5 바로 아래였다. 어두운 테마용
- * 그림자·비활성색이 골라져 「결과 보기」 가 남색이 됐다 — 눈에 안 띄게 한 끗 밝혀 0.516) · 프레임 노랑 #ffcd82 · 크림 #fbf3de · 커튼 분홍 #fcc8d8 ·
+ * 색은 포스터에서 뽑았다 — 바탕은 포스터 분홍(#f0a3c7)보다 훨씬 연한 #fce3ec (아래 COLORS 주석) · 프레임 노랑 #ffcd82 · 크림 #fbf3de · 커튼 분홍 #fcc8d8 ·
  * 탁자 보라 #7b62ae · 카드 뒷면 보라 #8c6ac6 · 선 #462a4a.
  *
  * **이 슬롯만 만진다.** 테마·타로 설정은 지금 값을 읽어 **바꿀 칸만** 덮는다(로고·카드 앞뒷면·스플래시·
@@ -41,7 +41,9 @@ const STICKERS = ['bear', 'star', 'dog', 'monkey']
 const pub = (name) => `${URL_}/storage/v1/object/public/slots/${SLUG}/${name}.png?v=${V}`
 
 const COLORS = {
-  canvas: '#f2a9cb',
+  // 포스터 바탕 분홍(#f0a3c7)을 그대로 쓰면 카드 뒷면(#ffa3cc 언저리)과 같은 톤이라 카드가 묻힌다
+  // (고객 피드백 11/30). 커튼 분홍보다 더 연하게 — 카드가 바탕에서 떠 보인다
+  canvas: '#fce3ec',
   surface: '#fbf3de',
   surfaceRaised: '#fff8ea',
   fg1: '#462a4a',
@@ -85,7 +87,7 @@ const theme = {
   assets: {
     ...row.theme.assets,
     backgroundPattern: pub('decor-pattern'),
-    backgroundPatternSize: '260px',
+    backgroundPatternSize: '320px',
     backgroundPatternRepeat: 'repeat',
   },
 }
