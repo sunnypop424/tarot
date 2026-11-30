@@ -51,6 +51,13 @@ export const WEBFONTS = {
     href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap',
   },
 
+  /** 동글동글한 제목용 — 타로 저장 이미지 머리글 (dino-tarot) */
+  jua: {
+    label: '주아 (동글동글 · 제목용)',
+    stack: "'Jua', 'Pretendard', sans-serif",
+    href: 'https://fonts.googleapis.com/css2?family=Jua&display=swap',
+  },
+
   // ── 손글씨 (롤링페이퍼 쪽지용 — 방문자가 고른다) ──────────────
   nanumPen: {
     label: '나눔손글씨 펜',

@@ -8,7 +8,8 @@ import { CARD_RATIO } from '@/lib/card'
  * 카드가 주인공인데, 질문 타로는 **질문과 답이 주인공**이고 방문자가 SNS 에 올리는 한 장이라
  * 행사 쪽이 머리·꼬리에 문구(해시태그·주최 표기)를 넣고 싶어 한다 (dino-tarot 시안, 11/30):
  *
- *     디노팬이라면...운수대통?      ← 머리글 (슬롯 설정, 여러 줄, 없으면 로고 → 행사명)
+ *     [로고]                        ← 있으면 맨 위
+ *     디노팬이라면...운수대통?      ← 머리글 (슬롯 설정, 여러 줄 · `#` 줄은 해시태그 꼬리표)
  *     #오늘의딘세
  *     질문 (굵게, 두 줄까지)
  *     [카드]
@@ -51,6 +52,8 @@ export interface QuestionCardInput {
     pop: string
   }
   fontFamily: string
+  /** 머리글 글꼴 stack — 비면 본문 글꼴 (`saveImage.font`) */
+  headFont?: string
 }
 
 /** 글자 단위로 줄을 나눈다 (resultCard 와 같은 이유 — 한국어는 띄어쓰기가 드물다) */
@@ -117,7 +120,7 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   const load = (src?: string) => (src ? loadForCanvas(src).catch(() => null) : Promise.resolve(null))
   const [cardImg, logo, pattern, ...stickers] = await Promise.all([
     load(input.card.image),
-    input.header.trim() ? Promise.resolve(null) : load(input.logo),
+    load(input.logo),
     load(input.pattern),
     ...input.stickers.slice(0, 4).map((s) => load(s)),
   ])
@@ -126,13 +129,27 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   const probe = document.createElement('canvas').getContext('2d')!
   const inner = W - PAD * 2
 
-  const headSize = 62
-  probe.font = `800 ${headSize}px ${ff}`
+  /**
+   * 머리글 글꼴 — 슬롯이 고른 제목용 웹폰트(`saveImage.font`). 부르는 쪽이 `document.fonts.load` 로
+   * 미리 받아 둔다(캔버스는 글꼴을 기다려 주지 않는다 — 안 받았으면 본문 글꼴로 조용히 그린다).
+   * 제목용 글꼴은 굵기가 하나뿐이라 400 으로 쓴다 — 800 을 주면 브라우저가 가짜 볼드로 뭉갠다.
+   */
+  const hf = input.headFont || ff
+  const headWeight = input.headFont ? 400 : 800
+  const headSize = 66
+  const tagSize = 50
+  probe.font = `${headWeight} ${headSize}px ${hf}`
   const headLines = input.header.trim() ? wrap(probe, input.header.trim(), inner - 120, 3) : []
+  /** `#` 으로 시작하는 줄은 해시태그 — 동화책이면 꼬리표(알약) 모양으로 그린다 */
+  const isTag = (line: string) => storybook && line.trim().startsWith('#')
   // 동화책 머리글은 테두리·그림자가 붙어 위아래로 커진다 — 줄 사이를 더 둔다
-  const headLineH = Math.round(headSize * (storybook ? 1.42 : 1.22))
-  const logoH = logo ? 190 : 0
-  const titleH = headLines.length ? headLines.length * headLineH : logo ? logoH : 64
+  const lineH = (line: string) => (isTag(line) ? 104 : Math.round(headSize * (storybook ? 1.4 : 1.22)))
+  const headH = headLines.reduce((sum, l) => sum + lineH(l), 0)
+
+  /** 로고 — 머리글이 있어도 맨 위에 선다. 머리글이 없으면 로고가 머리를 혼자 맡는다 */
+  const logoH = logo ? (headLines.length ? 150 : 190) : 0
+  const logoGap = logo && headLines.length ? 34 : 0
+  const titleH = logoH + logoGap + headH || 64
 
   const qSize = 46
   probe.font = `700 ${qSize}px ${ff}`
@@ -142,20 +159,25 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   const cardW = 440
   const cardH = Math.round(cardW / CARD_RATIO)
 
-  const panelPad = storybook ? 56 : 0
+  /**
+   * 답 판 — 위아래 여백을 **같게** 둔다. 줄마다 `lineH` 칸을 주고 그 칸 **가운데**에 글자를 앉히면
+   * (textBaseline middle) 첫 줄 위와 끝 줄 아래에 같은 반 칸이 남는다. 예전엔 칸 위에 붙여 그려서
+   * 끝 줄 아래에만 행간이 한 번 더 붙어 아래가 넓었다.
+   */
+  const panelPad = storybook ? 44 : 0
   const bodySize = 34
   probe.font = `400 ${bodySize}px ${ff}`
-  const bodyLines = input.body ? wrap(probe, input.body, inner - panelPad * 2, 24) : []
+  const bodyLines = input.body ? wrap(probe, input.body, inner - 112, 24) : []
   const bodyLineH = Math.round(bodySize * 1.7)
-  const panelH = bodyLines.length * bodyLineH + panelPad * 2 - (storybook ? 8 : 0)
+  const panelH = bodyLines.length * bodyLineH + panelPad * 2
 
   const footSize = 28
   const footLines = input.footer.trim() ? input.footer.trim().split('\n').slice(0, 3) : []
   const footLineH = Math.round(footSize * 1.5)
 
-  const T = 120 // 위 여백 — 스티커 자리
+  const T = 100 // 위 여백 — 스티커 자리
   const yTitle = T
-  const yQ = yTitle + titleH + 76
+  const yQ = yTitle + titleH + 70
   const yCard = yQ + qLines.length * qLineH + 52
   const yName = yCard + cardH + (input.card.reversed ? 64 : 0)
   const yPanel = yName + 64
@@ -196,44 +218,80 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
     ctx.restore()
   })
 
-  // ── 머리글 ───────────────────────────────────────
+  // ── 로고 ─────────────────────────────────────────
   ctx.textAlign = 'center'
-  ctx.textBaseline = 'top'
-  if (headLines.length) {
-    ctx.font = `800 ${headSize}px ${ff}`
-    if (storybook) {
-      /**
-       * 로고 글씨처럼 — 잉크 테두리 + 아래로 떨어진 분홍 그림자 + 줄마다 크림/노랑 번갈아 채움.
-       * 「Chani's TAROT」 가 크림 한 줄 · 노랑 한 줄이라 머리글도 같은 박자로 맞췄다.
-       * 색은 테마에서 온다 — 크림 = 판(surface), 노랑 = 띠(border), 그림자 = pop.
-       * 그림자는 잉크로 두르지 않는다 — 두르면 글자가 입체로 무거워진다(시안 비교, 11/30).
-       */
-      ctx.lineJoin = 'round'
-      ctx.miterLimit = 2
-      headLines.forEach((line, i) => {
-        const y = yTitle + i * headLineH
-        ctx.strokeStyle = c.pop
-        ctx.lineWidth = 9
-        ctx.strokeText(line, W / 2 + 3, y + 8)
-        ctx.strokeStyle = c.head
-        ctx.lineWidth = 7
-        ctx.strokeText(line, W / 2, y)
-        ctx.fillStyle = i % 2 === 0 ? c.surface : c.line
-        ctx.fillText(line, W / 2, y)
-      })
-    } else {
-      ctx.fillStyle = c.head
-      headLines.forEach((line, i) => ctx.fillText(line, W / 2, yTitle + i * headLineH))
-    }
-  } else if (logo) {
-    const w = Math.min(inner - 200, Math.round((logo.naturalWidth / logo.naturalHeight) * logoH))
+  ctx.textBaseline = 'middle'
+  if (logo) {
+    // 스티커(양옆 150)와 안 겹치게 폭 상한
+    const w = Math.min(W - 2 * (40 + S + 20), Math.round((logo.naturalWidth / logo.naturalHeight) * logoH))
     const h = Math.round((logo.naturalHeight / logo.naturalWidth) * w)
     ctx.drawImage(logo, (W - w) / 2, yTitle + (logoH - h) / 2, w, h)
-  } else {
+  }
+
+  // ── 머리글 ───────────────────────────────────────
+  let hy = yTitle + logoH + logoGap
+  if (headLines.length) {
+    ctx.lineJoin = 'round'
+    ctx.miterLimit = 2
+    let plain = 0 // 해시태그가 아닌 줄 번호 — 크림/노랑 번갈아
+    for (const line of headLines) {
+      const mid = hy + lineH(line) / 2
+      if (isTag(line)) {
+        /**
+         * 해시태그 — 노란 꼬리표. 판(`look.css`)과 같은 세 겹: 떨어진 그림자 · 잉크 선 · 노랑.
+         * 글자는 잉크색이라 판 위에서 또렷하다.
+         */
+        ctx.font = `${headWeight} ${tagSize}px ${hf}`
+        const tw = Math.ceil(ctx.measureText(line).width) + 76
+        const th = 84
+        const x = (W - tw) / 2
+        const y = mid - th / 2
+        ctx.save()
+        ctx.globalAlpha = 0.82
+        ctx.fillStyle = c.head
+        roundRect(ctx, x, y + 7, tw, th, th / 2)
+        ctx.fill()
+        ctx.restore()
+        ctx.fillStyle = c.line
+        roundRect(ctx, x, y, tw, th, th / 2)
+        ctx.fill()
+        ctx.strokeStyle = c.head
+        ctx.lineWidth = 4
+        roundRect(ctx, x, y, tw, th, th / 2)
+        ctx.stroke()
+        ctx.fillStyle = c.head
+        ctx.fillText(line, W / 2, mid + 2)
+      } else if (storybook) {
+        /**
+         * 로고 글씨처럼 — 잉크 테두리 + 아래로 떨어진 포인트색 그림자 + 줄마다 크림/노랑.
+         * 그림자는 잉크로 두르지 않는다 — 두르면 글자가 입체로 무거워진다(시안 비교, 11/30).
+         */
+        // 획이 굵은 제목 글꼴은 테두리가 글자 속을 메운다 — 선은 가늘게, 자간은 조금 띄운다
+        ctx.font = `${headWeight} ${headSize}px ${hf}`
+        ctx.letterSpacing = '3px'
+        ctx.strokeStyle = c.pop
+        ctx.lineWidth = 7
+        ctx.strokeText(line, W / 2 + 3, mid + 6)
+        ctx.strokeStyle = c.head
+        ctx.lineWidth = 5
+        ctx.strokeText(line, W / 2, mid)
+        ctx.fillStyle = plain % 2 === 0 ? c.surface : c.line
+        ctx.fillText(line, W / 2, mid)
+        ctx.letterSpacing = '0px'
+        plain++
+      } else {
+        ctx.font = `${headWeight} ${headSize}px ${hf}`
+        ctx.fillStyle = c.head
+        ctx.fillText(line, W / 2, mid)
+      }
+      hy += lineH(line)
+    }
+  } else if (!logo) {
     ctx.fillStyle = c.head
     ctx.font = `800 52px ${ff}`
-    ctx.fillText(input.eventTitle, W / 2, yTitle)
+    ctx.fillText(input.eventTitle, W / 2, yTitle + 32)
   }
+  ctx.textBaseline = 'top'
 
   // ── 질문 ─────────────────────────────────────────
   ctx.fillStyle = c.head
@@ -284,10 +342,12 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   // ── 답 ───────────────────────────────────────────
   if (bodyLines.length) {
     if (storybook) storybookPanel(ctx, PAD, yPanel, inner, panelH, 36, c, c.surface)
-    // 가운데 정렬 — 머리글·질문·꼬리글과 한 축에 선다 (고객 시안, 11/30)
+    // 가운데 정렬 — 머리글·질문·꼬리글과 한 축에 선다 (고객 시안, 11/30). 줄 칸 가운데에 앉힌다(위 「답 판」)
     ctx.fillStyle = c.head
     ctx.font = `400 ${bodySize}px ${ff}`
-    bodyLines.forEach((line, i) => ctx.fillText(line, W / 2, yPanel + panelPad - 4 + i * bodyLineH))
+    ctx.textBaseline = 'middle'
+    bodyLines.forEach((line, i) => ctx.fillText(line, W / 2, yPanel + panelPad + bodyLineH * (i + 0.5)))
+    ctx.textBaseline = 'top'
   }
 
   // ── 꼬리글 ───────────────────────────────────────

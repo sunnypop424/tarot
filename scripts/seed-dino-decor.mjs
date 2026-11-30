@@ -105,6 +105,8 @@ const tarot = {
   saveImage: {
     header: '디노팬이라면...운수대통?\n#오늘의딘세',
     footer: '#찬란한_디노의_여정\npresent by.love for dino',
+    // 동글동글한 제목 글꼴 (src/data/fonts.ts `jua`) — 기본 글꼴이 딱딱하다는 피드백(11/30)
+    font: 'jua',
   },
 }
 

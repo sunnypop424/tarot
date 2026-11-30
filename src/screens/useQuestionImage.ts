@@ -10,6 +10,7 @@ import { useCardText } from '@/i18n/cardText'
 import type { DrawnCard } from '@/types/card'
 import type { Question } from '@/types/question'
 import { tarotDisplay } from '@/data/tarot'
+import { fontStack, loadWebfont } from '@/data/fonts'
 import { drawQuestionCard } from './questionCard'
 
 /**
@@ -25,6 +26,20 @@ import { drawQuestionCard } from './questionCard'
  *
  * 못 만들면(카드 이미지 CORS 등) 저장 버튼만 안 생기고 결과는 그대로 뜬다.
  */
+/**
+ * 글꼴 스타일시트(`loadWebfont` 의 `<link>`)가 다 온 뒤 — 그 전엔 `@font-face` 가 아직 없어서
+ * `document.fonts.load` 가 아무것도 못 찾고 바로 끝난다. 너무 늦으면(4초) 기다리지 않는다.
+ */
+function sheetReady(domId: string): Promise<void> {
+  return new Promise((done) => {
+    const el = document.getElementById(domId)
+    if (!(el instanceof HTMLLinkElement) || el.sheet) return done()
+    el.addEventListener('load', () => done(), { once: true })
+    el.addEventListener('error', () => done(), { once: true })
+    window.setTimeout(done, 4000)
+  })
+}
+
 export function useQuestionImage(question: Question, drawn: DrawnCard[]) {
   const slot = useSlot()
   const { lang, t } = useLang()
@@ -42,7 +57,20 @@ export function useQuestionImage(question: Question, drawn: DrawnCard[]) {
     const first = drawn[0]
     const card = lc(first.card)
 
-    void drawQuestionCard({
+    /**
+     * 머리글 글꼴을 **먼저 받는다** — 캔버스는 웹폰트를 기다려 주지 않아서, 안 받은 채 그리면
+     * 본문 글꼴로 조용히 대신 그린다. 머리글 글자만 받는다(Google Fonts 는 글자 범위별로 쪼개 준다).
+     */
+    const fontId = tarot.saveImage.font
+    const headFont = fontId ? fontStack(fontId) : undefined
+    const ready = headFont
+      ? (loadWebfont(fontId), sheetReady(`webfont-${fontId}`)).then(() =>
+          document.fonts.load(`400 66px ${headFont}`, tarot.saveImage.header || 'A').catch(() => [])
+        )
+      : Promise.resolve([])
+
+    void ready.then(() => drawQuestionCard({
+      headFont,
       header: tarot.saveImage.header,
       footer: tarot.saveImage.footer,
       eventTitle: slot.name,
@@ -70,7 +98,7 @@ export function useQuestionImage(question: Question, drawn: DrawnCard[]) {
         pop: c.accent,
       },
       fontFamily: getComputedStyle(document.body).fontFamily || 'sans-serif',
-    })
+    }))
       .then((img) => {
         made = img
         if (alive) setImage(img)

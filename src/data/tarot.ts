@@ -40,6 +40,8 @@ export interface TarotDisplay {
 export interface SaveImageText {
   header: string
   footer: string
+  /** 머리글 글꼴 — `WEBFONTS` id (`src/data/fonts.ts`). 비면 본문 글꼴 */
+  font: string
 }
 
 /** `plain` = 지금 그대로 · `storybook` = 동화책처럼 굵은 테두리 + 손그림 선 */
@@ -91,7 +93,7 @@ export function tarotDisplay(slot: Pick<Slot, 'tarot'>): TarotDisplay {
     splash: { ...SPLASH_DEFAULT, ...t.splash },
     stickers: t.stickers ?? [],
     look: t.look ?? 'plain',
-    saveImage: { header: '', footer: '', ...t.saveImage },
+    saveImage: { header: '', footer: '', font: '', ...t.saveImage },
     keywords: t.keywords ?? true,
   }
 }
