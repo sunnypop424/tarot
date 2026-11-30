@@ -1,12 +1,13 @@
 import { Plus, Trash2 } from 'lucide-react'
 
 import { CATEGORIES } from '@/data/categories'
-import { SPLASH_DURATION, SPLASH_SIZE, tarotDisplay, type TarotDisplay } from '@/data/tarot'
+import { SPLASH_DURATION, SPLASH_SIZE, STICKER_MAX, tarotDisplay, type TarotDisplay, type TarotLook } from '@/data/tarot'
 import { newSpecialId, SPECIAL_MAX, type SpecialCardDef } from '@/data/specialCards'
 import { I18nField } from '@/admin/I18nField'
 import type { Slot } from '@/types/slot'
 import { CSS, Card, Field, SwatchColor } from '../editorUi'
 import { ImageField } from '../ImageField'
+import { StickerField } from '../StickerField'
 
 /**
  * 타로 **구성** — 켤 기본 운세·도감 (`src/data/tarot.ts`). 최고관리자만 정한다.
@@ -185,6 +186,39 @@ export function SplashCard({ draft, patch }: { draft: Slot; patch: (change: Part
             <input type="range" min={SPLASH_DURATION.min} max={SPLASH_DURATION.max} step={0.5} value={s.duration} onChange={(e) => set({ duration: Number(e.target.value) })} style={CSS.range} data-splash-duration />
           </Field>
         </div>
+      </div>
+    </Card>
+  )
+}
+
+/**
+ * 꾸미기 — 로고 둘레 스티커(`DecorStickers`) + 테두리 느낌(`src/styles/look.css`).
+ * 포스터가 아기자기한 슬롯이 흰 판·얇은 선 그대로면 밋밋하다 — 포스터 캐릭터를 귀퉁이에 앉히고
+ * 판·카드·버튼을 손그림 테두리로 바꾼다. 색은 위 테마 색(글자색 = 선, 테두리색 = 띠)을 따른다.
+ */
+export function DecorCard({ draft, patch }: { draft: Slot; patch: (change: Partial<TarotDisplay>) => void }) {
+  const d = tarotDisplay(draft)
+  return (
+    <Card title="꾸미기" note={`스티커 ${d.stickers.length} / ${STICKER_MAX}`}>
+      <p style={{ margin: '0 0 13px', ...CSS.hint }}>
+        포스터 캐릭터 같은 작은 그림을 로고 둘레에 붙여요 — 질문 목록 위엔 네 귀퉁이(다섯·여섯째는 양옆), 뽑기·결과
+        화면엔 앞의 두 장이 로고 양옆에 앉아요. 배경이 투명한 PNG 로 올려 주세요. 로고 자리 히어로가 있는 슬롯(기본
+        운세를 다 끈 슬롯)에서 보여요.
+      </p>
+      <StickerField
+        slug={draft.slug}
+        label="스티커"
+        value={d.stickers}
+        onChange={(next) => patch({ stickers: next.slice(0, STICKER_MAX) })}
+        hint="순서대로 왼쪽 위 → 오른쪽 위 → 왼쪽 아래 → 오른쪽 아래 자리에 앉아요."
+      />
+      <div style={{ marginTop: 14 }}>
+        <Field label="테두리 느낌" hint="동화책은 판·카드·버튼에 글자색 선과 테두리색 띠를 둘러요.">
+          <select value={d.look} onChange={(e) => patch({ look: e.target.value as TarotLook })} style={CSS.select} data-tarot-look>
+            <option value="plain">기본 (얇은 선)</option>
+            <option value="storybook">동화책 (손그림 테두리)</option>
+          </select>
+        </Field>
       </div>
     </Card>
   )

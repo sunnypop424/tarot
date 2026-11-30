@@ -5,6 +5,7 @@
  *   base       → 문서 기본값 + 타이포그래피 스케일 클래스
  *   layout     → 앱 셸, 화면 골격, 탭바
  *   components → 공통 컴포넌트 클래스 (.btn, .tile, .chip …)
+ *   look       → 타로 셸 테두리 느낌 (`slot.tarot.look`) — components 를 덮으므로 그 뒤
  *   admin      → 슬롯 편집기·로그인 (.owner, .field, .input …) — 사용자 앱과 격리
  *   organizer  → 주최자 운영도구 (.ad-*) — 편집기와 클래스를 나눠 쓰지 않는다
  *
@@ -16,5 +17,6 @@
 @import './base.css';
 @import './layout.css';
 @import './components.css';
+@import './look.css';
 @import './admin.css';
 @import './organizer.css';

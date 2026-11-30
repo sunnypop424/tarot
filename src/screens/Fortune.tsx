@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 
 import { CardBack } from '@/components/CardBack'
+import { DecorStickers } from '@/components/DecorStickers'
 import { Logo } from '@/components/Logo'
 import { StarField } from '@/components/StarField'
 import { TOPIC_CATEGORIES } from '@/data/categories'
@@ -37,6 +38,7 @@ export function Fortune() {
         <>
           <StarField className={styles.stars} />
           <header className={styles.heroHead}>
+            <DecorStickers variant="hero" />
             {/* 상단 네비가 로고를 이미 싣는 넓은 화면(탭이 둘 이상)에선 CSS 가 숨긴다 — 중복 */}
             <Logo className={`${styles.heroLogo} ${solo ? styles.heroLogoAlways : ''}`} />
             {onlyQuestions && (

@@ -162,7 +162,8 @@ function AnswerCard({ question, drawn }: { question: QuestionType; drawn: DrawnC
         <FlipCard drawn={drawn} flipped={inView} className={styles.card} />
       </div>
 
-      <div className={styles.textSide}>
+      {/* `data-reading-text` — 동화책 테두리 느낌에서 글 판을 깐다 (look.css) */}
+      <div className={styles.textSide} data-reading-text>
         <p data-card-name className={`t-title-m ${styles.name}`}>
           {card.name}
           {drawn.orientation === 'reversed' && <span className="t-text-s t-muted">{t('(역방향)')}</span>}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { DecorStickers } from '@/components/DecorStickers'
 import { Logo } from '@/components/Logo'
 import { useBrandHero } from '@/slot/tabs'
 import styles from './BrandTitle.module.css'
@@ -28,6 +29,7 @@ export function BrandTitle({ title, children }: { title: string; children?: Reac
   return (
     <header className={styles.head} data-brand-title>
       <h1 className="sr-only">{title}</h1>
+      <DecorStickers variant="title" />
       <Logo className={`${styles.logo} ${solo ? styles.always : ''}`} />
       {children}
     </header>

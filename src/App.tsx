@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect } from 'react'
 import type { ComponentType } from 'react'
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
 
-import { SlotProvider, useSlotState } from '@/slot/SlotProvider'
+import { SlotProvider, useSlot, useSlotState } from '@/slot/SlotProvider'
+import { tarotDisplay } from '@/data/tarot'
 import { getSlotService } from '@/data/services'
 import type { ServiceId } from '@/data/services'
 import { isSlotExpired } from '@/data/slots'
@@ -167,9 +168,11 @@ function SlotLayout() {
  */
 function TarotShell() {
   const solo = useSoloShell()
+  const { look } = tarotDisplay(useSlot())
   return (
     <QuestionsProvider>
-      <div className={solo ? 'app app--solo' : 'app'} data-solo-shell={solo || undefined}>
+      {/* `data-look` — 테두리 느낌 (`src/styles/look.css`) */}
+      <div className={solo ? 'app app--solo' : 'app'} data-solo-shell={solo || undefined} data-look={look}>
         {/* 데스크톱: 상단 네비 (모바일에선 CSS 로 숨김). 모바일 도감은 하단 탭바에 있다 */}
         <TopNav />
 

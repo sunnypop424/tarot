@@ -13,6 +13,9 @@ import type { SpecialCardDef } from './specialCards'
  *  - `codex` — 카드 도감 탭. 끄면 탭이 빠지고 `/cards` 도 안 열린다.
  *  - `specials` — 특별 카드 정의 (`src/data/specialCards.ts`).
  *  - `splash` — 들어올 때 잠깐 덮는 스플래시 화면 (`src/components/Splash.tsx`).
+ *  - `stickers` — 꾸미기 스티커 (`src/components/DecorStickers.tsx`). 로고 둘레에 붙는 그림.
+ *  - `look` — 테두리 느낌. `storybook` 이면 판·카드·버튼에 손그림 선 + 굵은 테두리
+ *    (`src/styles/look.css`). 색은 테마 토큰을 그대로 쓴다.
  *
  * 비어 있으면(옛 슬롯) **전부 켜진 지금 그대로**다.
  */
@@ -21,7 +24,13 @@ export interface TarotDisplay {
   codex: boolean
   specials: SpecialCardDef[]
   splash: SplashConfig
+  stickers: string[]
+  look: TarotLook
 }
+
+/** `plain` = 지금 그대로 · `storybook` = 동화책처럼 굵은 테두리 + 손그림 선 */
+export type TarotLook = 'plain' | 'storybook'
+export const STICKER_MAX = 6
 
 /**
  * 스플래시 — 방문자가 처음 들어올 때 잠깐 뜨는 포스터 화면.
@@ -66,6 +75,8 @@ export function tarotDisplay(slot: Pick<Slot, 'tarot'>): TarotDisplay {
     codex: t.codex ?? true,
     specials: t.specials ?? [],
     splash: { ...SPLASH_DEFAULT, ...t.splash },
+    stickers: t.stickers ?? [],
+    look: t.look ?? 'plain',
   }
 }
 

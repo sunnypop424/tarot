@@ -1,0 +1,65 @@
+/* 꾸미기 스티커 (DecorStickers.tsx) — 감싸는 판(position: relative) 위에 겹쳐 앉는다 */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sticker {
+  position: absolute;
+  width: var(--sticker-size);
+  height: var(--sticker-size);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  /* 살랑 — 자리마다 박자를 어긋나게 해서 한꺼번에 움직이지 않게 */
+  animation: bob 3.2s ease-in-out infinite;
+  transform: rotate(var(--tilt, 0deg));
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-5px) rotate(calc(var(--tilt, 0deg) * -1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker {
+    animation: none;
+  }
+}
+
+/* ── 히어로 — 네 귀퉁이, 다섯·여섯째는 양옆 가운데 ── */
+.hero {
+  --sticker-size: 60px;
+}
+@media (min-width: 720px) {
+  .hero {
+    --sticker-size: 84px;
+  }
+}
+.hero .sticker[data-at='0'] { top: -6px; left: 0; --tilt: -10deg; }
+.hero .sticker[data-at='1'] { top: -6px; right: 0; --tilt: 10deg; animation-delay: -0.8s; }
+.hero .sticker[data-at='2'] { bottom: 8px; left: 0; --tilt: 8deg; animation-delay: -1.6s; }
+.hero .sticker[data-at='3'] { bottom: 8px; right: 0; --tilt: -8deg; animation-delay: -2.4s; }
+.hero .sticker[data-at='4'] { top: 42%; left: -4px; --tilt: -6deg; animation-delay: -1.2s; }
+.hero .sticker[data-at='5'] { top: 42%; right: -4px; --tilt: 6deg; animation-delay: -2s; }
+/* 넓은 화면 — 판이 넓어 귀퉁이가 멀다. 로고·카드 쪽으로 당긴다 */
+@media (min-width: 720px) {
+  .hero .sticker[data-at='0'],
+  .hero .sticker[data-at='2'],
+  .hero .sticker[data-at='4'] { left: calc(50% - 260px); }
+  .hero .sticker[data-at='1'],
+  .hero .sticker[data-at='3'],
+  .hero .sticker[data-at='5'] { right: calc(50% - 260px); }
+}
+
+/* ── 제목 — 로고 양옆 두 장 ── */
+.title {
+  --sticker-size: 40px;
+}
+.title .sticker[data-at='0'] { top: -4px; left: 8%; --tilt: -10deg; }
+.title .sticker[data-at='1'] { top: -4px; right: 8%; --tilt: 10deg; animation-delay: -1.6s; }
