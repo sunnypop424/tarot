@@ -12,6 +12,7 @@ import { AlertBar, AlertProvider, useAlerts } from './AlertBar'
 import { SlotSwitcher } from './SlotSwitcher'
 import { useAdminAuth } from './useAdminAuth'
 import { useT } from '@/i18n'
+import { tarotDisplay } from '@/data/tarot'
 
 interface NavItem {
   to: string
@@ -108,7 +109,7 @@ function rewardNav(service: ServiceId): NavItem[] {
   return USES_REWARDS.includes(service) ? REWARD_NAV : []
 }
 
-function useNav(service: ServiceId, demo: boolean, secretPass: boolean): NavGroup[] {
+function useNav(service: ServiceId, demo: boolean, secretPass: boolean, specials: boolean): NavGroup[] {
   const rewards = rewardNav(service)
   /**
    * 럭드 '구매자 전용 페이지' — **최고관리자가 편집기에서 켠 슬롯에만** 메뉴가 생긴다.
@@ -117,7 +118,10 @@ function useNav(service: ServiceId, demo: boolean, secretPass: boolean): NavGrou
   const serviceNav =
     service === 'luckydraw' && secretPass
       ? [...SERVICE_NAV[service], { to: 'pass', label: '구매자 전용 페이지' }]
-      : SERVICE_NAV[service]
+      : service === 'tarot' && specials
+        ? // 특별 카드 — 최고관리자가 편집기에서 만든 슬롯에만. 주최자는 문구만 고친다
+          [...SERVICE_NAV[service], { to: 'special-cards', label: '특별 카드' }]
+        : SERVICE_NAV[service]
   return [
     {
       title: '현황',
@@ -178,7 +182,12 @@ function AdminShell() {
   const navigate = useNavigate()
   const { user, signOut } = useAdminAuth(slot.slug)
   const service = getSlotService(slot)
-  const GROUPS = useNav(service, Boolean(slot.demo), luckydrawDisplay(slot).secretPass)
+  const GROUPS = useNav(
+    service,
+    Boolean(slot.demo),
+    luckydrawDisplay(slot).secretPass,
+    tarotDisplay(slot).specials.length > 0
+  )
   const { alerts } = useAlerts()
   const [menuOpen, setMenuOpen] = useState(false)
   const [proxyShown, setProxyShown] = useState(true)

@@ -8,6 +8,8 @@ import { getDeck, type DeckRange } from '@/data/cards'
 import { repo } from '@/lib/repo'
 import type { GeneratedAnswer } from '@/lib/repo'
 import { getSlotDeck } from '@/data/slots'
+import { isSpecial, SPECIAL_IN_AI } from '@/data/specialCards'
+import { useSpecialCards } from '@/slot/SpecialCards'
 import { getPlan } from '@/data/plans'
 import { useSlot } from '@/slot/SlotProvider'
 import type { Aspect, Card, Orientation } from '@/types/card'
@@ -24,8 +26,8 @@ const ASPECTS: { value: Aspect; label: string }[] = [
 ]
 
 /** 펼침 수 검증 (PLANNING.md §2) — 고를 여지가 없으면 뽑는 의미가 사라진다 */
-function validate(q: Question, deck: DeckRange): string | null {
-  const deckSize = getDeck(deck).length
+function validate(q: Question, deck: DeckRange, extra: number): string | null {
+  const deckSize = getDeck(deck).length + extra
   if (q.spreadCount === null) return null
   if (q.spreadCount > deckSize) return `펼치는 수가 덱 장수(${deckSize})보다 많아요.`
   // 뽑는 수는 항상 1 (질문 타로는 한 장) — 저장분에 옛 값이 남아 있어도 화면은 1로 돈다
@@ -140,21 +142,31 @@ export function QuestionEditor() {
    * 질문마다 범위를 고를 수 없다 — 최고관리자가 슬롯에 정해둔 값만 따른다.
    */
   const effDeck = getSlotDeck(slot)
-  const cards = useMemo(() => (draft ? getDeck(effDeck) : []), [draft, effDeck])
+  const specials = useSpecialCards()
+  /** 특별 카드도 방문자 뽑기에 섞이니 답변칸이 있다 — 맨 앞에 둔다(몇 장 안 되고 주최자가 제일 신경 쓰는 카드다) */
+  const cards = useMemo(
+    () => (draft ? [...specials, ...getDeck(effDeck)] : []),
+    [draft, effDeck, specials]
+  )
+  /**
+   * AI 일괄 생성은 **78장만** — 서버가 특별 카드를 모른다(cards.json 만 읽고 모르는 id 는 거절).
+   * 특별 카드 답변은 주최자가 직접 쓴다. 서버가 읽게 되면 `SPECIAL_IN_AI` 를 켠다.
+   */
+  const aiCards = useMemo(() => cards.filter((c) => SPECIAL_IN_AI || !isSpecial(c)), [cards])
 
   /** 질문 × 카드 답변 일괄 생성 → pending 에 담아 검수 화면으로 */
   const generate = useCallback(async () => {
     if (!draft) return
     setGenError(null)
     setPending(null)
-    setGen({ done: 0, total: cards.length })
+    setGen({ done: 0, total: aiCards.length })
     try {
       const generated = await repo.ai.generateAnswers(
         slug,
         {
           question: draft.question,
           aspect: draft.fallbackAspect,
-          cardIds: cards.map((c) => c.id),
+          cardIds: aiCards.map((c) => c.id),
           allowReversed: draft.allowReversed,
         },
         (done, total) => setGen({ done, total })
@@ -165,13 +177,13 @@ export function QuestionEditor() {
     } finally {
       setGen(null)
     }
-  }, [draft, cards, slug])
+  }, [draft, aiCards, slug])
 
   if (draft === null) {
     return <p className="ad-sub">{t('질문을 찾을 수 없어요.')}</p>
   }
 
-  const error = validate(draft, effDeck)
+  const error = validate(draft, effDeck, specials.length)
 
   /** 검수 끝 — 여기서 비로소 answers 에 들어간다 (patch 가 곧 저장이다) */
   const applyPending = async () => {
@@ -342,7 +354,7 @@ export function QuestionEditor() {
           {/* 막힌 이유를 말한다 — 이유 없는 disabled 는 버그로 취급한다 (docs/DESIGN.md 「화법」) */}
           {slot.demo ? (
             <p className="ad-sub" style={{ marginBottom: 14 }}>
-              체험 화면이라 AI 생성은 꺼 뒀어요. 실제 슬롯에서는 이 버튼으로 {cards.length}장을
+              체험 화면이라 AI 생성은 꺼 뒀어요. 실제 슬롯에서는 이 버튼으로 {aiCards.length}장을
               한 번에 만들어 검수할 수 있어요.
             </p>
           ) : plan.answerGenLimit === 0 ? (
@@ -352,7 +364,7 @@ export function QuestionEditor() {
           ) : (
             !aiReady && (
               <p className="ad-sub" style={{ marginBottom: 14 }}>
-                AI 가 아직 연결되지 않았어요 — 연결되면 이 버튼으로 {cards.length}장을 한 번에 만들어
+                AI 가 아직 연결되지 않았어요 — 연결되면 이 버튼으로 {aiCards.length}장을 한 번에 만들어
                 검수할 수 있어요.
               </p>
             )
@@ -443,7 +455,7 @@ function AnswerRow({
   const upright = source?.upright ?? ''
   const reversed = source?.reversed ?? ''
   const filled = [upright, reversed].filter((t) => t.trim()).length
-  const total = question.allowReversed ? 2 : 1
+  const total = question.allowReversed && !isSpecial(card) ? 2 : 1
 
   // 검수 중엔 그 자리에서 바로 고칠 수 있다 — 고친 것도 저장을 눌러야 들어간다
   const edit = (orientation: Orientation, text: string) =>
@@ -461,7 +473,10 @@ function AnswerRow({
     // `data-pending` 은 검수 중인 줄 표시다 (verify-ai 가 이걸로 줄을 짚는다)
     <div className="ad-fold" data-answer-row data-pending={pending ? '' : undefined}>
       <button type="button" className="ad-fold__head" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="ad-fold__name">{card.name}</span>
+        <span className="ad-fold__name">
+          {card.name}
+          {isSpecial(card) && <span className="ad-fine"> · 특별 카드 (AI 생성 제외)</span>}
+        </span>
         {pending ? (
           <span className="ad-tag ad-tag--sm" data-tone="on">
             검수 중
@@ -483,7 +498,8 @@ function AnswerRow({
             alt={question.answersI18n?.[card.id]?.upright}
             onChangeAlt={(next) => editAlt('upright', next)}
           />
-          {question.allowReversed && (
+          {/* 특별 카드는 늘 정방향이다 — 역방향 칸을 주면 쓸모없는 글을 쓰게 된다 */}
+          {question.allowReversed && !isSpecial(card) && (
             <AnswerField
               label={t('역방향')}
               meaning={card.reversed[question.fallbackAspect]}

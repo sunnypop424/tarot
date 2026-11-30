@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 
 import { useT } from '@/i18n'
 import { useSlotPath } from '@/slot/useSlotPath'
+import { useTabs } from '@/slot/tabs'
 
 interface Tab {
   /** 슬롯 기준 상대 경로 — '' 은 슬롯 홈 */
@@ -25,11 +26,12 @@ const TABS: Tab[] = [
 
 export function TabBar() {
   const { path } = useSlotPath()
+  const tabs = useTabs(TABS)
   const t = useT()
 
   return (
     <nav className="tabbar" aria-label={t('주요 메뉴')}>
-      {TABS.map(({ to, label, icon: Icon }) => (
+      {tabs.map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={path(to)} end={to === ''} className="tabbar__item">
           <Icon size={24} strokeWidth={2} aria-hidden="true" />
           <span>{t(label)}</span>

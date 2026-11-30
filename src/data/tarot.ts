@@ -1,0 +1,63 @@
+import type { Slot } from '@/types/slot'
+import type { Category } from './categories'
+import type { SpecialCardDef } from './specialCards'
+
+/**
+ * 타로 슬롯의 **구성** — 최고관리자만 정한다 (슬롯 편집기 · `slots.tarot`).
+ *
+ * `luckydraw`·`rolling` 필드와 같은 짝이다. 색·형태는 `theme`, 카테고리별 뽑는 수는 `event`,
+ * **무엇을 보여줄지**는 여기다.
+ *
+ *  - `hidden` — 끈 기본 운세(오늘·주간·월간·애정·금전·직업·예/아니오). 다 끄면 방문자에겐
+ *    주최자가 쓴 **질문 타로만** 남는다. 끈 운세는 메뉴에서 빠지고 주소로 와도 안 열린다.
+ *  - `codex` — 카드 도감 탭. 끄면 탭이 빠지고 `/cards` 도 안 열린다.
+ *  - `specials` — 특별 카드 정의 (`src/data/specialCards.ts`).
+ *  - `splash` — 들어올 때 잠깐 덮는 스플래시 화면 (`src/components/Splash.tsx`).
+ *
+ * 비어 있으면(옛 슬롯) **전부 켜진 지금 그대로**다.
+ */
+export interface TarotDisplay {
+  hidden: string[]
+  codex: boolean
+  specials: SpecialCardDef[]
+  splash: SplashConfig
+}
+
+/**
+ * 스플래시 — 방문자가 처음 들어올 때 잠깐 뜨는 포스터 화면.
+ * 메인 화면을 포스터로 뜯어고치는 대신, 들어오는 순간에만 보여 준다.
+ */
+export interface SplashConfig {
+  /** 슬롯 이미지 — null 이면 스플래시가 없다 */
+  image: string | null
+  /** `contain` = 화면 안에 통째로(크기 %로 줄인다) · `cover` = 화면을 꽉 채운다(가장자리가 잘린다) */
+  fit: 'contain' | 'cover'
+  /** contain 일 때 화면 대비 크기(%) — 폭·높이 둘 다 이 비율 안에 들어간다 */
+  size: number
+  /** 보여 줄 시간(초) — 이미지가 다 뜬 때부터 센다 */
+  duration: number
+}
+
+export const SPLASH_DEFAULT: SplashConfig = { image: null, fit: 'contain', size: 70, duration: 1.5 }
+export const SPLASH_SIZE = { min: 20, max: 100 }
+export const SPLASH_DURATION = { min: 0.5, max: 5 }
+
+export function tarotDisplay(slot: Pick<Slot, 'tarot'>): TarotDisplay {
+  const t = slot.tarot ?? {}
+  return {
+    hidden: t.hidden ?? [],
+    codex: t.codex ?? true,
+    specials: t.specials ?? [],
+    splash: { ...SPLASH_DEFAULT, ...t.splash },
+  }
+}
+
+/** 이 슬롯에서 켜진 카테고리만 */
+export function shownCategories(slot: Pick<Slot, 'tarot'>, list: Category[]): Category[] {
+  const { hidden } = tarotDisplay(slot)
+  return list.filter((c) => !hidden.includes(c.id))
+}
+
+export function isCategoryShown(slot: Pick<Slot, 'tarot'>, id: string): boolean {
+  return !tarotDisplay(slot).hidden.includes(id)
+}

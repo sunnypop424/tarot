@@ -87,7 +87,12 @@ function load(lang: Lang): Promise<CardTextDict> | null {
 }
 
 /** 카드에 번역을 덧입힌다 — 없는 필드는 한국어 그대로 (필드 단위 폴백) */
-function localize(card: Card, dict: CardTextDict | null): Card {
+function localize(card: Card, dict: CardTextDict | null, lang: Lang): Card {
+  // 특별 카드는 사전에 없다 — 주최자가 적은 언어별 값을 카드가 직접 들고 온다 (specialCards.ts)
+  if (card.special) {
+    const l = card.special.i18n[lang]
+    return l ? { ...card, name: l.name, upright: l.reading, reversed: l.reading } : card
+  }
   const e = dict?.[card.id]
   if (!e) return card
   return {
@@ -129,5 +134,5 @@ export function useCardText(): (card: Card) => Card {
   }, [lang])
 
   // 사전이 같은 동안은 함수도 같다 — effect 의존성에 넣어도 사전이 도착할 때만 다시 돈다
-  return useCallback((card: Card) => localize(card, dict), [dict])
+  return useCallback((card: Card) => localize(card, dict, lang), [dict, lang])
 }

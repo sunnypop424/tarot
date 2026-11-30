@@ -81,7 +81,10 @@ export function ReadingCard({
               {aspectText !== reading.general && <p className="t-body">{aspectText}</p>}
             </>
           )}
-          <p className={`t-body ${styles.advice}`}>{reading.advice}</p>
+          {/* 조언이 위 글과 같으면 생략 — 특별 카드는 빈 관점이 문구 하나로 채워져 있다 */}
+          {(brief || (reading.advice !== reading.general && reading.advice !== aspectText)) && (
+            <p className={`t-body ${styles.advice}`}>{reading.advice}</p>
+          )}
         </div>
       </div>
     </section>

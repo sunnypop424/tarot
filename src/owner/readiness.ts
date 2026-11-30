@@ -3,6 +3,8 @@ import { getSlotService, type ServiceId } from '@/data/services'
 import { photozoneDisplay } from '@/data/photozone'
 import { stampDisplay } from '@/data/stamp'
 import { quizDisplay } from '@/data/quiz'
+import { tarotDisplay } from '@/data/tarot'
+import { CATEGORIES } from '@/data/categories'
 import { rangeInvalid } from './period'
 import type { Slot } from '@/types/slot'
 
@@ -52,10 +54,23 @@ const n = (v: number) => v.toLocaleString('ko-KR')
  */
 const BY_SERVICE: Record<ServiceId, (slot: Slot) => Promise<ReadyIssue[]>> = {
   async tarot(slot) {
+    const out: ReadyIssue[] = []
     const open = await repo.questions.list(slot.slug)
-    return open.length === 0
-      ? [{ level: 'block', text: '공개된 질문이 없어요 — 방문자가 고를 게 없어요' }]
-      : []
+    const d = tarotDisplay(slot)
+    // 기본 운세를 다 껐으면 질문이 유일한 메뉴다 — 없으면 정말 빈 화면이라 막는다
+    const onlyQuestions = CATEGORIES.every((c) => d.hidden.includes(c.id))
+    if (open.length === 0)
+      out.push(
+        onlyQuestions
+          ? { level: 'block', text: '기본 운세를 다 껐는데 공개된 질문이 없어요 — 방문자가 볼 게 하나도 없어요' }
+          : { level: 'block', text: '공개된 질문이 없어요 — 방문자가 고를 게 없어요' }
+      )
+    for (const s of d.specials) {
+      if (!s.name.trim()) out.push({ level: 'warn', text: '이름 없는 특별 카드가 있어요' })
+      if (!s.message.trim())
+        out.push({ level: 'warn', text: `특별 카드 「${s.name}」 의 기본 문구가 비었어요 — 주최자가 안 적으면 이름만 나가요` })
+    }
+    return out
   },
   async luckydraw(slot) {
     if (!repo.luckydraw.ready()) return []

@@ -6,7 +6,8 @@ import { repo } from '@/lib/repo'
 import { onSlotChange } from '@/lib/repo/changed'
 import { applyTheme, filledTheme } from '@/lib/theme'
 import { isLight } from '@/lib/color'
-import { useLivePreview } from './preview'
+import { useLivePreview, type PreviewPayload } from './preview'
+import { SpecialCardsProvider } from './SpecialCards'
 import { applyPwaHead } from './pwa'
 import type { PwaArea } from './pwa'
 import type { Slot } from '@/types/slot'
@@ -35,6 +36,8 @@ type State =
   | { status: 'missing' }
 
 const SlotContext = createContext<State>({ status: 'loading' })
+/** 편집기 미리보기 안이면 그 정보(화면·기기), 아니면 null */
+const PreviewContext = createContext<PreviewPayload | null>(null)
 
 /**
  * 슬롯 컨텍스트 — `/:slug` 아래 모든 화면의 뿌리.
@@ -136,7 +139,18 @@ export function SlotProvider({ children }: { children: ReactNode }) {
     return applyPwaHead(state.slot, area)
   }, [state, preview, area])
 
-  return <SlotContext.Provider value={state}>{children}</SlotContext.Provider>
+  return (
+    <PreviewContext.Provider value={preview}>
+    <SlotContext.Provider value={state}>
+      {/* 특별 카드는 슬롯이 있어야 안다 — 슬롯이 준비된 뒤에만 감싼다 (`SpecialCards.tsx`) */}
+      {state.status === 'ready' ? (
+        <SpecialCardsProvider slot={state.slot}>{children}</SpecialCardsProvider>
+      ) : (
+        children
+      )}
+    </SlotContext.Provider>
+    </PreviewContext.Provider>
+  )
 }
 
 /** 슬롯 안에서만 부른다 — 없으면 라우팅이 잘못된 것 */
@@ -151,6 +165,16 @@ export function useSlot(): Slot {
 export function useSlotOrNull(): Slot | null {
   const state = useContext(SlotContext)
   return state.status === 'ready' ? state.slot : null
+}
+
+/**
+ * 편집기 미리보기 안인가 — 고른 화면(`state`)·기기(`device`)를 준다. 실제 방문자는 null.
+ * 스플래시는 미리보기에서 매번 뜨면 안 되고(색 하나 바꿀 때마다 덮인다), 로고는 편집기가
+ * 고른 기기로 골라야 한다 — 둘 다 이걸 본다.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function usePreview(): PreviewPayload | null {
+  return useContext(PreviewContext)
 }
 
 /** 로딩과 "없는 슬롯"을 구분해야 하는 곳(라우팅 셸)에서 쓴다 */

@@ -3,6 +3,7 @@ import seedSlots from '@/data/slots.json'
 import type { Question } from '@/types/question'
 import type { Slot } from '@/types/slot'
 import { httpAi } from './ai'
+import { localSpecials } from './specials'
 import { publishSlotChange } from './changed'
 import { localLuckydraw } from './luckydraw'
 import { localOrganizers } from './organizers'
@@ -189,6 +190,7 @@ const ownerAuth: OwnerAuthRepo = {
 export const localRepo: Repo = {
   slots,
   questions,
+  specials: localSpecials,
   auth,
   ownerAuth,
   organizers: localOrganizers,

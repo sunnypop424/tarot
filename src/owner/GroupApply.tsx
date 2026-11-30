@@ -64,7 +64,17 @@ export function GroupApply({ draft, slots }: { draft: Slot; slots: Slot[] }) {
         if (what.logo) {
           next.theme = {
             ...next.theme,
-            assets: { ...next.theme.assets, logo: draft.theme.assets.logo, logoHeight: draft.theme.assets.logoHeight },
+            assets: {
+              ...next.theme.assets,
+              logo: draft.theme.assets.logo,
+              logoHeight: draft.theme.assets.logoHeight,
+              // 로고 세 벌·화면별 선택도 같이 간다 (`src/data/logo.ts`)
+              logoVertical: draft.theme.assets.logoVertical,
+              logoVerticalHeight: draft.theme.assets.logoVerticalHeight,
+              logoSymbol: draft.theme.assets.logoSymbol,
+              logoSymbolHeight: draft.theme.assets.logoSymbolHeight,
+              logoUse: draft.theme.assets.logoUse,
+            },
           }
         }
         /**

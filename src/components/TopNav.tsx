@@ -6,6 +6,7 @@ import { Logo } from '@/components/Logo'
 import { useT } from '@/i18n'
 import { useSlotOrNull } from '@/slot/SlotProvider'
 import { useSlotPath } from '@/slot/useSlotPath'
+import { useTabs } from '@/slot/tabs'
 import { LangPicker } from './LangPicker'
 
 interface Link {
@@ -32,6 +33,7 @@ const LINKS: Link[] = [
  */
 export function TopNav() {
   const { path } = useSlotPath()
+  const links = useTabs(LINKS)
   const slot = useSlotOrNull()
   const t = useT()
 
@@ -39,10 +41,10 @@ export function TopNav() {
     <nav className="topnav" aria-label={t('주요 메뉴')}>
       <div className="topnav__inner">
         <NavLink to={path('')} end className="topnav__brand" aria-label={t('홈')}>
-          <Logo />
+          <Logo maxHeight={40} />
         </NavLink>
         <div className="topnav__links">
-          {LINKS.map(({ to, label, icon: Icon }) => (
+          {links.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={path(to)} end={to === ''} className="topnav__link">
               <Icon size={17} strokeWidth={2} aria-hidden="true" />
               {t(label)}

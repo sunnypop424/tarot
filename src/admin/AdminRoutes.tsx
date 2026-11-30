@@ -15,6 +15,7 @@ import { Staff } from './Staff'
 import { Login } from './Login'
 import { QuestionList } from './QuestionList'
 import { QuestionEditor } from './QuestionEditor'
+import { SpecialCards } from './SpecialCards'
 import { Overview } from './luckydraw/Overview'
 import { Shipping } from './luckydraw/Shipping'
 import { Pass } from './luckydraw/Pass'
@@ -51,6 +52,8 @@ const ADMIN_ROUTES: Record<ServiceId, ReactNode> = {
     <>
       <Route path="questions" element={<QuestionList />} />
       <Route path="questions/:questionId" element={<QuestionEditor />} />
+      {/* 메뉴는 특별 카드가 있는 슬롯에만 뜬다 — 없는 슬롯에서 주소로 오면 화면이 안내한다 */}
+      <Route path="special-cards" element={<SpecialCards />} />
     </>
   ),
   luckydraw: (

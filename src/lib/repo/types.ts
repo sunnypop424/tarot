@@ -3,6 +3,7 @@ import type { I18nText } from '@/data/multilingual'
 import type { Lang } from '@/i18n'
 import type { Question } from '@/types/question'
 import type { Slot } from '@/types/slot'
+import type { SpecialCardText, SpecialTexts } from '@/data/specialCards'
 
 /**
  * 백엔드 경계.
@@ -58,6 +59,17 @@ export interface QuestionRepo {
   /** 새 질문이면 추가, 있으면 덮어쓴다 */
   save(slug: string, question: Question): Promise<void>
   remove(slug: string, id: string): Promise<void>
+}
+
+/**
+ * 특별 카드 **문구** — 주최자가 고치고 방문자가 읽는다 (`src/data/specialCards.ts`).
+ * 카드 자체(이름·그림·기본 문구)는 슬롯 행에 있어 `SlotRepo` 가 나른다.
+ */
+export interface SpecialTextRepo {
+  /** `{cardId}` → 문구. 아무도 안 적었으면 빈 객체 */
+  list(slug: string): Promise<SpecialTexts>
+  /** 그 카드 문구를 통째로 덮는다 (주최자 화면은 즉시 저장이다) */
+  save(slug: string, cardId: string, text: SpecialCardText): Promise<void>
 }
 
 export interface AdminUser {
@@ -1047,6 +1059,7 @@ export interface CheerRepo {
 export interface Repo {
   slots: SlotRepo
   questions: QuestionRepo
+  specials: SpecialTextRepo
   auth: AuthRepo
   ownerAuth: OwnerAuthRepo
   organizers: OrganizersRepo

@@ -5,12 +5,15 @@ import { useSlotPath } from '@/slot/useSlotPath'
 import { useSlot } from '@/slot/SlotProvider'
 import { getSlotDeck } from '@/data/slots'
 import { CARDS, MAJOR_CARDS, SUIT_LABELS } from '@/data/cards'
+import { useSpecialCards } from '@/slot/SpecialCards'
+import { tarotDisplay } from '@/data/tarot'
+import { NotReady } from './NotReady'
 import type { Suit } from '@/types/card'
 import styles from './Cards.module.css'
 import { useT } from '@/i18n'
 import { useCardText } from '@/i18n/cardText'
 
-type Filter = 'major' | Suit
+type Filter = 'major' | Suit | 'special'
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'major', label: '메이저' },
@@ -25,13 +28,22 @@ export function Cards() {
   const t = useT()
   const lc = useCardText()
   const { go } = useSlotPath()
-  const majorOnly = getSlotDeck(useSlot()) === 'major'
+  const slot = useSlot()
+  const majorOnly = getSlotDeck(slot) === 'major'
+  const specials = useSpecialCards()
   const [filter, setFilter] = useState<Filter>('major')
+  // 특별 카드가 있으면 탭이 하나 는다 — 메이저 슬롯은 탭이 없으니 22장 뒤에 이어 붙인다
+  const filters = specials.length ? [...FILTERS, { id: 'special' as const, label: '특별' }] : FILTERS
 
   // 메이저 슬롯은 22장만 — 수트 필터가 없으니 통째로, 전체 슬롯은 선택 수트로 거른다
   const list = majorOnly
-    ? MAJOR_CARDS
-    : CARDS.filter((c) => (filter === 'major' ? c.arcana === 'major' : c.suit === filter))
+    ? [...MAJOR_CARDS, ...specials]
+    : filter === 'special'
+      ? specials
+      : CARDS.filter((c) => (filter === 'major' ? c.arcana === 'major' : c.suit === filter))
+
+  // 최고관리자가 도감을 껐다 — 탭에서 빠지고 주소로 와도 안 열린다 (`src/data/tarot.ts`)
+  if (!tarotDisplay(slot).codex) return <NotReady title={t('없는 페이지')} />
 
   return (
     <div className="screen">
@@ -43,7 +55,7 @@ export function Cards() {
 
       {!majorOnly && (
         <div className={`segment ${styles.suits}`} role="tablist" aria-label={t('수트')}>
-          {FILTERS.map(({ id, label }) => (
+          {filters.map(({ id, label }) => (
             <button
               key={id}
               type="button"

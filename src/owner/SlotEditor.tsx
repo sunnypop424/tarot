@@ -18,7 +18,8 @@ import { repo } from '@/lib/repo'
 import { hasSupabase } from '@/lib/repo/client'
 import { AlphaColor, CSS, Card, Field, RadiusSlider, Swatch, SwatchColor } from './editorUi'
 import { BASE_PRESETS } from './basePresets'
-import { DEVICES, DEFAULT_DEVICE, type DeviceId } from './devices'
+import { DEVICES, DEFAULT_DEVICE, deviceKindOf, type DeviceId } from './devices'
+import { LogoExtra } from './service/LogoSet'
 import { stableStringify } from './stableStringify'
 import { LuckydrawExtra } from './service/LuckydrawCard'
 import { PhotozoneCard } from './service/PhotozoneCard'
@@ -34,6 +35,8 @@ import { repairContrast, type GeneratedTheme } from './aiTheme'
 import { ImageField } from './ImageField'
 import { StickerField } from './StickerField'
 import { CardUploader } from './CardUploader'
+import { SpecialCardsCard, SplashCard, TarotMenuCard } from './service/TarotCard'
+import { tarotDisplay, type TarotDisplay } from '@/data/tarot'
 import { OrganizerPanel } from './OrganizerPanel'
 import { PeriodFields } from './PeriodFields'
 import { periodLabel, rangeLabel, rangeInvalid } from './period'
@@ -274,8 +277,8 @@ export function SlotEditor() {
   }, [previewDevice.w])
 
   useEffect(() => {
-    if (draft) postPreview(previewFrame.current, { slot: draft, state: previewScreen.state, highlight })
-  }, [draft, previewState, highlight])
+    if (draft) postPreview(previewFrame.current, { slot: draft, state: previewScreen.state, highlight, device: deviceKindOf(previewDevice.id) })
+  }, [draft, previewState, highlight, previewDevice.id])
 
   /**
    * iframe 이 "리스너 붙였다" 고 알려오면 그때 첫 초안을 보낸다.
@@ -284,9 +287,9 @@ export function SlotEditor() {
    */
   useEffect(() => {
     return onPreviewReady(() => {
-      if (draft) postPreview(previewFrame.current, { slot: draft, state: previewScreen.state, highlight })
+      if (draft) postPreview(previewFrame.current, { slot: draft, state: previewScreen.state, highlight, device: deviceKindOf(previewDevice.id) })
     })
-  }, [draft, previewState, highlight])
+  }, [draft, previewState, highlight, previewDevice.id])
 
   /**
    * 초안 고치기 — 이전 값을 딛고 고칠 땐(색·이미지처럼 theme 을 통째로 다시 만드는 경우)
@@ -426,6 +429,10 @@ export function SlotEditor() {
     patchSlot((prev) => ({
       theme: { ...prev.theme, assets: { ...prev.theme.assets, [key]: value } },
     }))
+
+  /** 타로 구성 — 켤 운세·도감·특별 카드 (`src/data/tarot.ts`) */
+  const patchTarot = (change: Partial<TarotDisplay>) =>
+    patchSlot((prev) => ({ tarot: { ...tarotDisplay(prev), ...change } }))
 
   const patchEvent = (categoryId: string, change: Partial<CategorySetting>) =>
     patchSlot((prev) => ({
@@ -1021,10 +1028,12 @@ export function SlotEditor() {
                     <Field label="로고 대체 텍스트">
                       <input value={draft.theme.assets.logoAlt} onChange={(e) => patchAsset('logoAlt', e.target.value)} style={CSS.input} />
                     </Field>
-                    <Field label="로고 높이 (px)">
+                    <Field label={service === 'tarot' ? '가로형 높이 (px)' : '로고 높이 (px)'}>
                       <input type="number" min={16} max={80} value={draft.theme.assets.logoHeight} onChange={(e) => patchAsset('logoHeight', Number(e.target.value))} style={CSS.input} />
                     </Field>
                   </div>
+                  {/* 로고 세 벌 · 화면별 선택 — 타로 셸의 로고(홈·상단 메뉴)만 이걸 따른다 */}
+                  {service === 'tarot' && <LogoExtra draft={draft} patchAsset={patchAsset} />}
                   <BackgroundField
                     slug={saved.slug}
                     name="background"
@@ -1057,6 +1066,12 @@ export function SlotEditor() {
                 </div>
               </Card>
 
+              <SplashCard draft={draft} patch={patchTarot} />
+
+              <TarotMenuCard draft={draft} patch={patchTarot} />
+
+              <SpecialCardsCard draft={draft} patch={patchTarot} />
+
               <Card title="카드 앞면">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
                   <span style={CSS.label}>사용할 카드 범위</span>
@@ -1071,6 +1086,7 @@ export function SlotEditor() {
                 <CardUploader
                   slug={saved.slug}
                   deck={getSlotDeck(draft)}
+                  extra={tarotDisplay(draft).specials.map((s) => ({ id: s.id, name: s.name || s.id }))}
                   ext={draft.theme.assets.cardFrontExt}
                   onExtChange={(ext) => patchAsset('cardFrontExt', ext)}
                   onBaseChange={(base) => patchAsset('cardFrontBase', base)}

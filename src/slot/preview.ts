@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import type { Slot } from '@/types/slot'
+import type { DeviceKind } from '@/lib/device'
 
 /**
  * 편집기 ↔ 미리보기 iframe 사이의 규약.
@@ -37,6 +38,11 @@ export interface PreviewPayload {
    * 미리보기가 그 부분을 깜빡인다.
    */
   highlight?: string | null
+  /**
+   * 편집기가 고른 미리보기 **기기 종류**. iframe 안은 편집기의 마우스를 물려받아 패드도 PC 로
+   * 읽히므로(`lib/device.ts`) 편집기가 직접 알려 준다 — 로고 고르기가 이걸 본다.
+   */
+  device?: DeviceKind | null
 }
 
 /** 편집기 → iframe. 초안이 바뀔 때마다 부른다 */
@@ -80,6 +86,7 @@ export function useLivePreview(): PreviewPayload | null {
         slot: e.data.slot as Slot,
         state: (e.data.state as PreviewState) ?? '',
         highlight: (e.data.highlight as string | null) ?? null,
+        device: (e.data.device as DeviceKind | null) ?? null,
       })
     }
 

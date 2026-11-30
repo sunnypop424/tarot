@@ -11,6 +11,7 @@ import type { PhotocardDisplay } from '@/data/photocard'
 import type { CheerDisplay } from '@/data/cheer'
 import type { ServiceId } from '@/data/services'
 import type { PlanId } from '@/data/plans'
+import type { TarotDisplay } from '@/data/tarot'
 
 /** 카테고리별 뽑기 설정 — 최고관리자가 슬롯마다 정한다 (주최자는 못 바꾼다) */
 export interface CategorySetting {
@@ -145,6 +146,12 @@ export interface Slot {
    * 카테고리·질문 덱은 이 범위를 넘을 수 없다 (effectiveDeck 로 캡).
    */
   deck?: DeckRange
+  /**
+   * 타로 슬롯의 **구성** — 켤 기본 운세·도감·특별 카드 (`src/data/tarot.ts`). 최고관리자만 정한다.
+   * 특별 카드는 카드 범위(`deck`)와 무관하게 섞인다 — 메이저 22장 슬롯이면 23장째가 된다.
+   * 주최자는 특별 카드 **문구만** 고친다(`special_card_texts`).
+   */
+  tarot?: Partial<TarotDisplay>
   /**
    * 이 슬롯이 열려 있는 기간 — 없으면 **제한 없음** (기간이 생기기 전 슬롯들).
    * 최고관리자만 정한다. 대여 기간이 끝나면 주최자도 못 들어온다.

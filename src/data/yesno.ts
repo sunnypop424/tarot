@@ -63,6 +63,8 @@ const MINOR_EXCEPTIONS: Partial<Record<Suit, Record<number, Verdict>>> = {
  * (역방향이 답을 뒤집는 게 가장 직관적이고, 예/아니오 분포도 균형을 유지한다)
  */
 export function verdictOf({ card, orientation }: DrawnCard): Verdict {
+  // 특별 카드는 슬롯이 축하하려고 넣은 카드다 — 늘 정방향이고 늘 '예'
+  if (card.arcana === 'special') return 'yes'
   const upright =
     card.arcana === 'major'
       ? (MAJOR[card.number] ?? 'maybe')

@@ -1,10 +1,14 @@
 import { useState } from 'react'
+import { Download, Info, Share2 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
 import { CardDraw } from '@/components/CardDraw'
+import { SavableImage } from '@/components/SavableImage'
+import { useQuestionImage } from './useQuestionImage'
 import { useSlotPath } from '@/slot/useSlotPath'
 import { useSlot } from '@/slot/SlotProvider'
 import { getSlotDeck } from '@/data/slots'
+import { useSpecialCards } from '@/slot/SpecialCards'
 import { FlipCard } from '@/components/FlipCard'
 import { useQuestion, useQuestions } from '@/lib/questions'
 import { answerFor } from '@/lib/answer'
@@ -35,6 +39,7 @@ function QuestionFlow({ question }: { question: QuestionType }) {
   const { lang } = useLang()
   const { go } = useSlotPath()
   const slot = useSlot()
+  const specials = useSpecialCards()
   const [revealed, setRevealed] = useState<DrawnCard[] | null>(null)
 
   if (!revealed) {
@@ -53,6 +58,8 @@ function QuestionFlow({ question }: { question: QuestionType }) {
           deck: getSlotDeck(slot),
           spreadCount: question.spreadCount,
           allowReversed: question.allowReversed,
+          // 질문 타로는 한 장이라 AI 종합이 없다 — 특별 카드가 같은 확률로 섞인다
+          extra: specials,
         }}
         onComplete={setRevealed}
       />
@@ -73,6 +80,8 @@ function QuestionFlow({ question }: { question: QuestionType }) {
         ))}
       </div>
 
+      <SaveRow question={question} drawn={revealed} />
+
       <div className={styles.actions}>
         <button
           type="button"
@@ -92,6 +101,38 @@ function QuestionFlow({ question }: { question: QuestionType }) {
 
       <p className="t-text-xxs disclaimer">{t('타로는 재미와 성찰을 위한 것이에요.')}</p>
     </div>
+  )
+}
+
+/**
+ * 질문 · 카드 · 답변을 그림 한 장으로 저장·공유 (`useQuestionImage`).
+ * 결과 바로 아래 — 다시 뽑기 위에 둔다. 다시 뽑고 나서야 발견하면 그 결과는 이미 사라졌다.
+ * 그림을 못 만들었으면 버튼을 아예 안 그린다 (눌러도 아무 일 없는 버튼은 없는 것보다 나쁘다).
+ */
+function SaveRow({ question, drawn }: { question: QuestionType; drawn: DrawnCard[] }) {
+  const t = useT()
+  const { image, note, save, share } = useQuestionImage(question, drawn)
+  if (!image) return null
+  return (
+    <>
+      <div className={styles.saveRow}>
+        <button type="button" className="btn btn--sm btn--slight" onClick={() => void save()} data-save>
+          <Download size={16} aria-hidden="true" /> {t('이미지로 저장')}
+        </button>
+        <button type="button" className="btn btn--sm btn--slight" onClick={() => void share()} data-share>
+          <Share2 size={16} aria-hidden="true" /> {t('공유')}
+        </button>
+      </div>
+      {note && (
+        <p className={`t-text-xs t-muted ${styles.saveNote}`}>
+          <Info size={14} aria-hidden="true" /> {t(note)}
+        </p>
+      )}
+      {/* 저장·공유의 원본 — 화면엔 안 그린다. `ResultImage` 만 받으니 슬롯 자산은 타입상 못 온다 */}
+      <div style={{ display: 'none' }} aria-hidden="true">
+        <SavableImage image={image} alt={t('질문 타로 결과')} />
+      </div>
+    </>
   )
 }
 

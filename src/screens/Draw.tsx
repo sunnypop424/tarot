@@ -13,15 +13,17 @@ import { readingOf } from '@/lib/deck'
 import { drawResultCard } from './resultCard'
 import { repo } from '@/lib/repo'
 import { getCategory, positionsFor, type Category } from '@/data/categories'
-import { getCardById } from '@/data/cards'
+import { SPECIAL_IN_AI } from '@/data/specialCards'
+import { useCardLookup, useSpecialCards } from '@/slot/SpecialCards'
 import { verdictOf, VERDICT_LABEL, VERDICT_NOTE } from '@/data/yesno'
 import { savePeriodDraw, loadPeriodDraw } from '@/lib/storage'
 import { useSlot } from '@/slot/SlotProvider'
 import { effectiveDeck } from '@/data/slots'
+import { isCategoryShown } from '@/data/tarot'
 import { useSlotPath } from '@/slot/useSlotPath'
 import type { SpreadOptions } from '@/lib/deck'
 import type { CategorySetting, Slot } from '@/types/slot'
-import type { DrawnCard } from '@/types/card'
+import type { Card, DrawnCard } from '@/types/card'
 import { NotReady } from './NotReady'
 import styles from './Draw.module.css'
 import { useLang, useT } from '@/i18n'
@@ -30,7 +32,10 @@ import { useCardText } from '@/i18n/cardText'
 export function Draw() {
   const t = useT()
   const { categoryId } = useParams<{ categoryId: string }>()
-  const category = categoryId ? getCategory(categoryId) : undefined
+  const slot = useSlot()
+  const found = categoryId ? getCategory(categoryId) : undefined
+  // 끈 운세는 주소로 와도 안 열린다 — 메뉴에서만 빼면 북마크·공유 링크로 그대로 열린다
+  const category = found && isCategoryShown(slot, found.id) ? found : undefined
 
   if (!category) return <NotReady title={t('없는 운세')} />
   // 카테고리가 바뀌면 뽑기 상태를 전부 새로 시작한다
@@ -38,7 +43,10 @@ export function Draw() {
 }
 
 /** 이번 기간에 뽑아둔 카드를 되살린다 (기간 카테고리가 아니면 없음) */
-function restorePeriodDraw(category: Category): DrawnCard[] | null {
+function restorePeriodDraw(
+  category: Category,
+  getCardById: (id: string) => Card | undefined
+): DrawnCard[] | null {
   if (!category.period) return null
   const saved = loadPeriodDraw(category.id, category.period)
   if (!saved) return null
@@ -58,11 +66,22 @@ function restorePeriodDraw(category: Category): DrawnCard[] | null {
  * 슬롯의 이벤트 설정 → 덱 옵션. 덱은 슬롯 범위로 캡한다(22장 슬롯이면 마이너 안 나온다).
  * 역방향 확률은 설정에 없다 — 고정 50% (REVERSED_RATE).
  */
-function spreadOptionsFrom(setting: CategorySetting | undefined, slot: Slot): SpreadOptions {
+function spreadOptionsFrom(
+  setting: CategorySetting | undefined,
+  slot: Slot,
+  count: number,
+  specials: Card[]
+): SpreadOptions {
   return {
     deck: effectiveDeck(slot, setting?.deck),
     spreadCount: setting?.spreadCount,
     allowReversed: setting?.allowReversed,
+    /*
+     * 특별 카드는 **1장 뽑기에만** 섞는다. 2장 이상은 AI 종합이 붙는 자리인데, AI 서버는
+     * 특별 카드를 모른다(cards.json 만 읽는다) — 섞이면 종합 요청이 통째로 거절된다.
+     * 서버가 슬롯에서 읽게 되면 `SPECIAL_IN_AI` 를 켠다 (`src/data/specialCards.ts`).
+     */
+    extra: count === 1 || SPECIAL_IN_AI ? specials : [],
   }
 }
 
@@ -70,8 +89,10 @@ function DrawFlow({ category }: { category: Category }) {
   const { go } = useSlotPath()
   const slot = useSlot()
   const setting = slot.event[category.id]
+  const lookup = useCardLookup()
+  const specials = useSpecialCards()
   // 기간 카테고리는 이미 뽑았으면 저장된 결과로 바로 들어간다
-  const [revealed, setRevealed] = useState<DrawnCard[] | null>(() => restorePeriodDraw(category))
+  const [revealed, setRevealed] = useState<DrawnCard[] | null>(() => restorePeriodDraw(category, lookup))
   /** 리딩을 만드는 중 — 이 동안 화면을 통째로 덮는다 */
   const [reading, setReading] = useState(false)
   const [synthesis, setSynthesis] = useState<string | null>(null)
@@ -152,7 +173,7 @@ function DrawFlow({ category }: { category: Category }) {
       note={category.renews}
       cardCount={positions.length}
       positions={positions}
-      spread={spreadOptionsFrom(setting, slot)}
+      spread={spreadOptionsFrom(setting, slot, positions.length, specials)}
       onComplete={handleComplete}
     />
   )

@@ -39,7 +39,11 @@ export interface PreviewScreen {
 
 export const PREVIEW_SCREENS: Record<ServiceId, PreviewScreen[]> = {
   // 타로는 탭바로 움직이는 앱이라 화면 이동이 미리보기 안에서 그대로 된다
-  tarot: [{ state: 'home', label: '홈' }],
+  tarot: [
+    { state: 'home', label: '홈' },
+    // 스플래시는 미리보기에서 평소엔 안 뜬다(색 하나 바꿀 때마다 덮이면 못 쓴다) — 고르면 고정으로 뜬다
+    { state: 'splash', label: '스플래시' },
+  ],
   luckydraw: [
     { state: 'draw', label: '뽑기' },
     { state: 'result', label: '당첨' },

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { Heart, Coins, Briefcase } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -7,12 +8,14 @@ import { StarField } from '@/components/StarField'
 import { Logo } from '@/components/Logo'
 import { ReadingCard } from '@/components/ReadingCard'
 import { PERIOD_CATEGORIES, getCategory, positionsFor, type Category } from '@/data/categories'
-import { getCardById } from '@/data/cards'
+import { useCardLookup } from '@/slot/SpecialCards'
+import { useSlot } from '@/slot/SlotProvider'
+import { shownCategories } from '@/data/tarot'
 import { readingOf } from '@/lib/deck'
 import { firstSentence } from '@/lib/date'
 import { loadPeriodDraw } from '@/lib/storage'
 import { useSlotPath } from '@/slot/useSlotPath'
-import type { Aspect, DrawnCard } from '@/types/card'
+import type { Aspect, Card, DrawnCard } from '@/types/card'
 import styles from './Home.module.css'
 import { useLang, useT } from '@/i18n'
 import { useCardText } from '@/i18n/cardText'
@@ -25,7 +28,13 @@ import { useCardText } from '@/i18n/cardText'
  */
 export function Home() {
   const t = useT()
-  const [periodId, setPeriodId] = useState<string>(PERIOD_CATEGORIES[0].id)
+  // 최고관리자가 끈 기간 운세는 빠진다 (`src/data/tarot.ts`)
+  const periods = shownCategories(useSlot(), PERIOD_CATEGORIES)
+  const [picked, setPeriodId] = useState<string | null>(null)
+  const periodId = picked && periods.some((p) => p.id === picked) ? picked : periods[0]?.id
+
+  // 셋 다 껐으면 홈에 보여줄 게 없다 — 운세 탭(주제별·질문 타로)이 첫 화면이 된다
+  if (!periodId) return <Navigate to="fortune" replace />
   const period = getCategory(periodId)!
 
   return (
@@ -34,8 +43,10 @@ export function Home() {
 
       <Logo className={styles.logo} />
 
+      {/* 하나만 남으면 고를 게 없다 — 세그먼트를 안 그린다 */}
+      {periods.length > 1 && (
       <div className={`segment ${styles.segment}`} role="tablist" aria-label={t('기간')}>
-        {PERIOD_CATEGORIES.map(({ id, label }) => (
+        {periods.map(({ id, label }) => (
           <button
             key={id}
             type="button"
@@ -48,6 +59,7 @@ export function Home() {
           </button>
         ))}
       </div>
+      )}
 
       {/* 기간이 바뀌면 카드도 새로 그려야 플립이 다시 걸린다 */}
       <PeriodPanel key={periodId} category={period} />
@@ -58,7 +70,7 @@ export function Home() {
 }
 
 /** 이번 기간에 뽑아둔 카드를 되살린다 */
-function restore(category: Category): DrawnCard[] | null {
+function restore(category: Category, getCardById: (id: string) => Card | undefined): DrawnCard[] | null {
   if (!category.period) return null
   const saved = loadPeriodDraw(category.id, category.period)
   if (!saved) return null
@@ -77,7 +89,8 @@ function restore(category: Category): DrawnCard[] | null {
 /** 뽑았으면 결과를, 아직이면 뽑으러 보낸다 */
 function PeriodPanel({ category }: { category: Category }) {
   const t = useT()
-  const drawn = restore(category)
+  const lookup = useCardLookup()
+  const drawn = restore(category, lookup)
 
   return (
     <>
@@ -155,10 +168,14 @@ function AspectSummaries({ drawn }: { drawn: DrawnCard }) {
   const t = useT()
   const lc = useCardText()
   const reading = readingOf({ ...drawn, card: lc(drawn.card) })
+  // 특별 카드는 빈 관점이 문구로 채워져 있다 — 같은 문장이 세 번 서지 않게 따로 적은 것만
+  const written = drawn.card.special?.written
+  const aspects = written ? SUMMARY_ASPECTS.filter((a) => written.includes(a.aspect)) : SUMMARY_ASPECTS
+  if (aspects.length === 0) return null
 
   return (
     <div className={styles.summaries}>
-      {SUMMARY_ASPECTS.map(({ aspect, label, icon: Icon }) => (
+      {aspects.map(({ aspect, label, icon: Icon }) => (
         <div key={aspect} className={`surface ${styles.summary}`}>
           <Icon
             size={20}

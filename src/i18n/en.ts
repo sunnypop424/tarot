@@ -509,4 +509,15 @@ export const EN: Record<string, string> = {
     'Link copied. Paste it into a chat with yourself to keep it.',
   '이 페이지는 처음 연 이 휴대폰에서만 다시 열 수 있어요.':
     'This page can be reopened only on this phone.',
+  // 특별 카드 · 메뉴 구성 · 질문 결과 저장
+  '특별 카드': 'Special card',
+  '특별': 'Special',
+  '없는 페이지': 'Page not found',
+  '아직 준비 중인 질문이에요. 조금만 기다려 주세요.': 'Questions are being prepared. Please check back soon.',
+  '이미지로 저장': 'Save as image',
+  '질문 타로 결과': 'Question tarot result',
+  '이 슬롯에는 특별 카드가 없어요.': 'This slot has no special cards.',
+  '카드 문구': 'Card message',
+  '주제별 문구 (선택)': 'Message by topic (optional)',
+  '{name} 포스터': '{name} poster',
 }

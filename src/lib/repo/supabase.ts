@@ -2,6 +2,7 @@ import seedSlots from '@/data/slots.json'
 import type { Question } from '@/types/question'
 import type { Slot } from '@/types/slot'
 import { httpAi } from './ai'
+import { supabaseSpecials } from './specials'
 import { publishSlotChange } from './changed'
 import { db } from './client'
 import { supabaseLuckydraw } from './luckydraw'
@@ -59,7 +60,7 @@ const SLOT_FIELDS = [
   'slug', 'name', 'service', 'plan', 'limits', 'deck', 'period',
   // DB 컬럼은 group_name 이다 — `group` 은 SQL 예약어라 인용부호 없이 못 쓴다 (0028)
   'group_name', 'demo', 'langs',
-  'theme', 'event', 'luckydraw', 'rolling', 'photozone', 'wish', 'poll', 'stamp', 'quiz', 'photocard', 'cheer',
+  'theme', 'event', 'tarot', 'luckydraw', 'rolling', 'photozone', 'wish', 'poll', 'stamp', 'quiz', 'photocard', 'cheer',
 ] as const
 
 /**
@@ -80,6 +81,7 @@ const SLOT_DEFAULTS: Partial<Record<(typeof SLOT_FIELDS)[number], unknown>> = {
   deck: 'full',
   // 빈 기간은 {} 로 — "안 정했다" = 제한 없음 (slot_open 이 그렇게 읽는다)
   period: {},
+  tarot: {},
   luckydraw: {},
   rolling: {},
   photozone: {},
@@ -341,6 +343,7 @@ const ownerAuth: OwnerAuthRepo = {
 export const supabaseRepo: Repo = {
   slots,
   questions,
+  specials: supabaseSpecials,
   auth,
   ownerAuth,
   organizers: httpOrganizers,

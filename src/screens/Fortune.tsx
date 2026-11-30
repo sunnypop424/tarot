@@ -3,6 +3,8 @@ import { ChevronRight } from 'lucide-react'
 import { TOPIC_CATEGORIES } from '@/data/categories'
 import { useQuestions } from '@/lib/questions'
 import { useSlotPath } from '@/slot/useSlotPath'
+import { useSlot } from '@/slot/SlotProvider'
+import { shownCategories } from '@/data/tarot'
 import styles from './Fortune.module.css'
 import { useT } from '@/i18n'
 
@@ -15,14 +17,17 @@ export function Fortune() {
   const t = useT()
   const { go } = useSlotPath()
   const { questions, status } = useQuestions()
+  // 최고관리자가 끈 주제별 운세는 빠진다 — 다 끄면 질문 타로만 남는다 (`src/data/tarot.ts`)
+  const topics = shownCategories(useSlot(), TOPIC_CATEGORIES)
 
   return (
     <div className="screen">
       <h1 className="t-title-l screen__title">{t('운세')}</h1>
       <p className="t-text-m screen__lead">{t('무엇이 궁금한가요?')}</p>
 
+      {topics.length > 0 && (
       <div className="grid-2">
-        {TOPIC_CATEGORIES.map(({ id, label, desc, icon: Icon }) => (
+        {topics.map(({ id, label, desc, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -35,6 +40,14 @@ export function Fortune() {
           </button>
         ))}
       </div>
+      )}
+
+      {/* 기본 운세를 다 껐는데 질문도 아직 없다 — 빈 화면 대신 사정을 말한다 */}
+      {topics.length === 0 && status !== 'loading' && questions.length === 0 && (
+        <p className="t-text-m t-muted" data-fortune-empty>
+          {t('아직 준비 중인 질문이에요. 조금만 기다려 주세요.')}
+        </p>
+      )}
 
       {/* 질문은 주최자가 관리하는 원격 데이터 — 불러오는 동안 자리를 잡아둔다 */}
       {(status === 'loading' || questions.length > 0) && (

@@ -43,7 +43,11 @@ export function CardFace({ card: raw, orientation }: DrawnCard) {
   return (
     <div className={styles.fallback} role="img" aria-label={label}>
       <span className={`t-text-xxs t-muted ${styles.number}`}>
-        {card.arcana === 'major' ? card.number : card.nameEn.split(' of ')[0]}
+        {card.arcana === 'major'
+          ? card.number
+          : card.arcana === 'special'
+            ? t('특별 카드')
+            : card.nameEn.split(' of ')[0]}
       </span>
       <span className={`t-text-l ${styles.name}`}>{card.name}</span>
       {/* 영어에서는 이름이 곧 nameEn — 같은 글자를 두 번 그리지 않는다 */}

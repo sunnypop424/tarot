@@ -33,8 +33,13 @@ export interface ResultCardCard {
 export interface ResultCardInput {
   /** 이벤트명 — 로고가 없을 때 머리에 온다 */
   eventTitle: string
-  /** 카테고리 — "애정운" */
+  /**
+   * 카테고리 — "애정운". 질문 타로면 **질문 자체**라 길다 — 세 줄까지 접어 그린다
+   * (질문이 빠진 답은 무슨 답인지 모른다 — 저장물의 주인공은 질문과 답이다).
+   */
   kicker: string
+  /** 본문 최대 줄 수 — 기본 7. 질문 답변은 주최자가 길게 쓰기도 해서 더 준다 */
+  bodyMaxLines?: number
   cards: ResultCardCard[]
   /** 카드 아래 본문 — 1장이면 조언, 여러 장이면 AI 종합 */
   body: string
@@ -134,14 +139,18 @@ export async function drawResultCard(input: ResultCardInput): Promise<ResultImag
   const cardW = Math.floor((inner - gap * (cards.length - 1)) / cards.length)
   const cardH = Math.round(cardW / CARD_RATIO)
 
-  const headH = 190
-  const nameH = cards.length > 1 ? 96 : 108
-
   // 본문 높이를 먼저 재야 캔버스 높이가 나온다 — 잰 뒤에 진짜 캔버스를 만든다
   const probe = document.createElement('canvas').getContext('2d')!
+  // 머리 글(카테고리·질문)은 세 줄까지 — 카테고리는 늘 한 줄이라 지금 모양 그대로다
+  probe.font = `700 30px ${ff}`
+  const kickerLines = wrap(probe, input.kicker, inner, 3)
+  const kickerLineH = 42
+  const headH = 190 + (kickerLines.length - 1) * kickerLineH
+  const nameH = cards.length > 1 ? 96 : 108
+
   const bodySize = cards.length > 1 ? 30 : 33
   probe.font = `400 ${bodySize}px ${ff}`
-  const bodyLines = wrap(probe, input.body, inner, 7)
+  const bodyLines = wrap(probe, input.body, inner, input.bodyMaxLines ?? 7)
   const lineH = Math.round(bodySize * 1.72)
   const bodyH = input.body ? bodyLines.length * lineH + 44 : 0
 
@@ -177,7 +186,7 @@ export async function drawResultCard(input: ResultCardInput): Promise<ResultImag
 
   ctx.fillStyle = c.accent
   ctx.font = `700 30px ${ff}`
-  ctx.fillText(input.kicker, W / 2, y + 10)
+  kickerLines.forEach((line, i) => ctx.fillText(line, W / 2, y + 10 + i * kickerLineH))
 
   // ── 카드 ─────────────────────────────────────────
   const top = headH
@@ -230,7 +239,8 @@ export async function drawResultCard(input: ResultCardInput): Promise<ResultImag
        */
       ctx.fillStyle = isLight(c.cardTo) ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.5)'
       ctx.font = `400 ${Math.round(size * 0.48)}px ${ff}`
-      ctx.fillText(card.nameEn, cx, top + cardH / 2 + size * 0.85)
+      // 이름과 같으면 두 번 쓰지 않는다 (특별 카드·영어 화면 — 화면 폴백과 같은 규칙)
+      if (card.nameEn !== card.name) ctx.fillText(card.nameEn, cx, top + cardH / 2 + size * 0.85)
     }
     ctx.restore()
 

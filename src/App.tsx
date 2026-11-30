@@ -10,6 +10,7 @@ import { LangProvider, useLang } from '@/i18n'
 import { QuestionsProvider } from '@/lib/questions'
 import { LangBar } from '@/components/LangBar'
 import { TabBar } from '@/components/TabBar'
+import { Splash } from '@/components/Splash'
 import { TopNav } from '@/components/TopNav'
 import { Home } from '@/screens/Home'
 import { Fortune } from '@/screens/Fortune'
@@ -172,6 +173,8 @@ function SlotLayout() {
           <Outlet />
         </main>
         <TabBar />
+        {/* 들어오는 순간 잠깐 덮는 포스터 — 한 세션에 한 번 (`slot.tarot.splash`) */}
+        <Splash />
       </div>
     </QuestionsProvider>
   )

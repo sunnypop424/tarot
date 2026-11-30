@@ -10,6 +10,8 @@ interface CardUploaderProps {
   slug: string
   /** 이 슬롯이 쓰는 덱 — 메이저만이면 22장, 전체면 78장 */
   deck: DeckRange
+  /** 특별 카드 — 78장 앞에 같이 띄운다. 경로 규칙(`cards/{id}.{ext}`)이 같다 */
+  extra?: { id: string; name: string }[]
   ext: string
   onExtChange: (ext: string) => void
   /** 앞면 경로가 정해지면 알린다 — 값은 저장소가 정한다 (`cardsBase`) */
@@ -26,8 +28,8 @@ interface CardUploaderProps {
  * 카드 앞면 업로드 — 카드마다 한 장씩, 최대 78장.
  * `cards/{cardId}.{ext}` 로 저장하면 CardFace 의 경로 규칙과 그대로 맞는다.
  */
-export function CardUploader({ slug, deck, ext, onExtChange, onBaseChange, version, onVersionChange }: CardUploaderProps) {
-  const cards = getDeck(deck)
+export function CardUploader({ slug, deck, extra = [], ext, onExtChange, onBaseChange, version, onVersionChange }: CardUploaderProps) {
+  const cards = [...extra, ...getDeck(deck)]
   const [files, setFiles] = useState<string[]>([])
   const [busy, setBusy] = useState<string | null>(null)
 

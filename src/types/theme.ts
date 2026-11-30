@@ -1,3 +1,4 @@
+import type { LogoKind, LogoSlot } from '@/data/logo'
 import type { FontId } from '@/data/fonts'
 
 /**
@@ -62,12 +63,23 @@ export interface ThemeShape {
 }
 
 export interface ThemeAssets {
-  /** 로고 이미지 URL — 없으면 서비스명 텍스트로 대체 */
+  /** 로고 이미지 URL (**가로형**) — 없으면 서비스명 텍스트로 대체 */
   logo: string | null
   /** 로고 대체 텍스트 — 스크린리더용. 이벤트명을 넣는다 */
   logoAlt: string
-  /** 로고 표시 높이(px) */
+  /** 가로형 로고 표시 높이(px) */
   logoHeight: number
+  /** 세로형 로고 (심볼 아래 글자 같은 것) — `src/data/logo.ts` */
+  logoVertical?: string | null
+  logoVerticalHeight?: number
+  /** 심볼형 로고 (글자 없는 마크) */
+  logoSymbol?: string | null
+  logoSymbolHeight?: number
+  /**
+   * 기기 × 방향마다 쓸 로고 모양 (`mobile-portrait` → `vertical` …).
+   * 없는 칸은 가로형 — 옛 슬롯은 지금 그대로다. 고른 모양이 없으면 다른 모양으로 대신한다.
+   */
+  logoUse?: Partial<Record<LogoSlot, LogoKind>>
 
   /**
    * 웹앱 아이콘 URL — 방문자가 "홈 화면에 추가" 하면 이 아이콘으로 앱이 된다 (모든 서비스 공통).

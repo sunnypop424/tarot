@@ -99,3 +99,24 @@
   gap: var(--space-md);
   margin-top: var(--space-base);
 }
+
+/* 이미지 저장 — 결과 바로 아래 (Draw.module.css 의 .saveRow 와 같은 모양) */
+.saveRow {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-base);
+}
+.saveRow > :global(.btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.saveNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  justify-content: center;
+  margin-top: var(--space-sm);
+  text-align: center;
+}

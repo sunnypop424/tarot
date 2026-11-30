@@ -15,6 +15,11 @@ export interface SpreadOptions {
   spreadCount?: number | null
   /** 역방향을 쓸지 말지만 고른다 — 확률은 REVERSED_RATE 고정 */
   allowReversed?: boolean
+  /**
+   * 덱에 더 섞을 카드 — 슬롯의 **특별 카드** (`src/data/specialCards.ts`).
+   * 다른 카드와 **같은 확률**이다(풀에 한 장 더 들어갈 뿐). 늘 정방향으로 나온다.
+   */
+  extra?: Card[]
 }
 
 /** Fisher-Yates — 원본 배열을 건드리지 않는다 */
@@ -35,14 +40,16 @@ export function buildSpread({
   deck = 'major',
   spreadCount = null,
   allowReversed = true,
+  extra = [],
 }: SpreadOptions = {}): DrawnCard[] {
-  const pool: Card[] = getDeck(deck)
+  const pool: Card[] = [...getDeck(deck), ...extra]
   const count = spreadCount ?? pool.length
   const picked = shuffle(pool).slice(0, Math.min(count, pool.length))
 
   return picked.map((card) => ({
     card,
-    orientation: rollOrientation(allowReversed),
+    // 특별 카드는 역방향이 없다 — "생일 카드가 거꾸로" 는 어색하고 문구도 하나뿐이다
+    orientation: rollOrientation(allowReversed && card.arcana !== 'special'),
   }))
 }
 
