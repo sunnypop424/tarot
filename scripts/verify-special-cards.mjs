@@ -173,7 +173,11 @@ await open('/')
 ok(page.url().endsWith(`/${SLUG}/fortune`), `기본 운세 전부 끔 — 홈 → 운세로 (${page.url()})`)
 body = await text()
 ok((await count('[data-fortune-hero] button.list-row')) > 0 && !body.includes('금전'), '질문 타로만 남는다 (히어로)')
-ok(!body.includes('질문 타로') && (await count('.screen__title')) === 0, '「운세」·「질문 타로」 제목 대신 로고')
+// 보이는 제목만 본다 — 로고로 바뀐 자리엔 화면 읽기용 h1(sr-only)이 남는다 (BrandTitle)
+const shownTitles = await page.evaluate(() =>
+  [...document.querySelectorAll('h1, h2')].filter((h) => h.offsetWidth > 2 && !h.classList.contains('sr-only')).map((h) => h.textContent)
+)
+ok(!shownTitles.some((t) => t.includes('질문 타로') || t === '운세'), `「운세」·「질문 타로」 제목 대신 로고 (${JSON.stringify(shownTitles)})`)
 ok((await count('[data-fortune-hero] [data-logo-home]')) === 1, '히어로에 로고')
 await open(`/question/${q.id}`)
 const qHead = await page.evaluate(() => ({
