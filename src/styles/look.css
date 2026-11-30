@@ -125,6 +125,16 @@
  */
 .app[data-look='storybook'] .screen {
   overflow-y: clip;
+  /*
+   * 바닥 여백은 **화면 안에서** 준다 — 보라 바닥은 화면(.screen) 끝에서 잘리는데,
+   *  ① 맨 끝 요소(면책 문구)의 아래 margin 이 화면 밖으로 새어(margin 상쇄) 그만큼 연분홍이 보였고,
+   *  ② 아이폰 홈 막대 자리(safe-area)는 스크롤 영역 padding 이라 화면 밖이었다 (11/30).
+   * padding 이 있으면 margin 이 안 샌다(1px 은 safe-area 가 0 인 기기용).
+   */
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1px);
+}
+.app[data-look='storybook'].app--solo .app__scroll {
+  padding-bottom: 0;
 }
 .app[data-look='storybook'] .app__scroll {
   overflow-x: hidden;
