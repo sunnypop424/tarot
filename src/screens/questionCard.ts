@@ -50,23 +50,40 @@ export interface QuestionCardInput {
     accent: string
     /** 머리글 그림자 — 동화책 머리글이 로고 글씨처럼 분홍 그림자를 단다 */
     pop: string
+    /** 질문 「Q」 배지 — 바탕은 accent, 글자는 그 위에서 읽히는 색 */
+    onAccent: string
   }
   fontFamily: string
   /** 머리글 글꼴 stack — 비면 본문 글꼴 (`saveImage.font`) */
   headFont?: string
 }
 
-/** 글자 단위로 줄을 나눈다 (resultCard 와 같은 이유 — 한국어는 띄어쓰기가 드물다) */
+/**
+ * 줄을 나눈다 — **어절(띄어쓰기) 단위로.** 글자 단위로 자르면 「있 / 는」 처럼 낱말이 쪼개지는데,
+ * 가운데 정렬에선 줄 끝이 들쭉날쭉해 그게 특히 난잡해 보였다(11/30). 한 어절이 한 줄보다 길 때만
+ * 글자 단위로 쪼갠다 (resultCard 가 글자 단위인 이유 — 띄어쓰기 없는 긴 문장 — 도 이걸로 막힌다).
+ */
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {
   const lines: string[] = []
+  const fits = (t: string) => ctx.measureText(t).width <= maxWidth
   for (const para of text.split('\n')) {
     let line = ''
-    for (const ch of para) {
-      const next = line + ch
-      if (ctx.measureText(next).width > maxWidth && line !== '') {
-        lines.push(line)
-        line = ch
-      } else line = next
+    for (const word of para.split(' ')) {
+      const next = line ? `${line} ${word}` : word
+      if (fits(next)) {
+        line = next
+        continue
+      }
+      if (line) lines.push(line)
+      line = ''
+      // 한 어절이 한 줄을 넘으면 글자 단위로
+      for (const ch of word) {
+        if (line && !fits(line + ch)) {
+          lines.push(line)
+          line = ''
+        }
+        line += ch
+      }
     }
     lines.push(line)
   }
@@ -136,14 +153,18 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
    */
   const hf = input.headFont || ff
   const headWeight = input.headFont ? 400 : 800
-  const headSize = 66
-  const tagSize = 50
+  /**
+   * 크기 위계 — 로고 > 머리글 > 해시태그. 셋이 비슷하게 크면 눈 둘 곳이 없어 난잡하다는 피드백(11/30).
+   * 해시태그는 꼬리표라 작게 붙는다.
+   */
+  const headSize = 58
+  const tagSize = 34
   probe.font = `${headWeight} ${headSize}px ${hf}`
   const headLines = input.header.trim() ? wrap(probe, input.header.trim(), inner - 120, 3) : []
   /** `#` 으로 시작하는 줄은 해시태그 — 동화책이면 꼬리표(알약) 모양으로 그린다 */
   const isTag = (line: string) => storybook && line.trim().startsWith('#')
   // 동화책 머리글은 테두리·그림자가 붙어 위아래로 커진다 — 줄 사이를 더 둔다
-  const lineH = (line: string) => (isTag(line) ? 104 : Math.round(headSize * (storybook ? 1.4 : 1.22)))
+  const lineH = (line: string) => (isTag(line) ? 80 : Math.round(headSize * (storybook ? 1.4 : 1.22)))
   const headH = headLines.reduce((sum, l) => sum + lineH(l), 0)
 
   /** 로고 — 머리글이 있어도 맨 위에 선다. 머리글이 없으면 로고가 머리를 혼자 맡는다 */
@@ -151,10 +172,16 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   const logoGap = logo && headLines.length ? 34 : 0
   const titleH = logoH + logoGap + headH || 64
 
-  const qSize = 46
+  /**
+   * 질문 — 동화책이면 「Q」 배지 달린 **말풍선**. 맨글자로 두면 머리글의 셋째 줄처럼 읽혀
+   * 질문인지 모르겠다는 피드백(11/30). 꼬리가 아래 카드를 가리킨다 — 묻고, 카드가 답한다.
+   */
+  const qSize = storybook ? 40 : 46
+  const bubblePad = storybook ? 40 : 0
   probe.font = `700 ${qSize}px ${ff}`
-  const qLines = wrap(probe, input.question, inner, 2)
-  const qLineH = Math.round(qSize * 1.34)
+  const qLines = wrap(probe, input.question, inner - 64 - bubblePad * 2, 2)
+  const qLineH = Math.round(qSize * 1.4)
+  const bubbleH = storybook ? qLines.length * qLineH + bubblePad * 2 : qLines.length * qLineH
 
   const cardW = 440
   const cardH = Math.round(cardW / CARD_RATIO)
@@ -177,8 +204,8 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
 
   const T = 100 // 위 여백 — 스티커 자리
   const yTitle = T
-  const yQ = yTitle + titleH + 70
-  const yCard = yQ + qLines.length * qLineH + 52
+  const yQ = yTitle + titleH + (storybook ? 84 : 70) // 말풍선 위 Q 배지 자리까지
+  const yCard = yQ + bubbleH + (storybook ? 72 : 52) // 말풍선 꼬리 자리까지
   const yName = yCard + cardH + (input.card.reversed ? 64 : 0)
   const yPanel = yName + 64
   const yFoot = yPanel + panelH + 96
@@ -195,12 +222,15 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   ctx.fillRect(0, 0, W, H)
   if (pattern) {
     // 화면과 같은 밀도 — 화면 320px 타일이 폰 폭(≈390) 기준이라 1080 폭에선 2.2배쯤
+    // 저장 이미지는 화면보다 글이 빽빽하다 — 무늬를 옅게 깔아 글 뒤가 시끄럽지 않게
     const tile = 700
+    ctx.globalAlpha = 0.5
     for (let ty = 0; ty < H; ty += tile) for (let tx = 0; tx < W; tx += tile) ctx.drawImage(pattern, tx, ty, tile, tile)
+    ctx.globalAlpha = 1
   }
 
   // ── 스티커 — 포스터처럼 네 귀퉁이 ───────────────
-  const S = 150
+  const S = 130
   const spots: [number, number, number][] = [
     [40, 40, -0.17],
     [W - 40 - S, 40, 0.17],
@@ -242,14 +272,14 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
          * 글자는 잉크색이라 판 위에서 또렷하다.
          */
         ctx.font = `${headWeight} ${tagSize}px ${hf}`
-        const tw = Math.ceil(ctx.measureText(line).width) + 76
-        const th = 84
+        const tw = Math.ceil(ctx.measureText(line).width) + 52
+        const th = 58
         const x = (W - tw) / 2
         const y = mid - th / 2
         ctx.save()
         ctx.globalAlpha = 0.82
         ctx.fillStyle = c.head
-        roundRect(ctx, x, y + 7, tw, th, th / 2)
+        roundRect(ctx, x, y + 5, tw, th, th / 2)
         ctx.fill()
         ctx.restore()
         ctx.fillStyle = c.line
@@ -294,9 +324,64 @@ export async function drawQuestionCard(input: QuestionCardInput): Promise<Result
   ctx.textBaseline = 'top'
 
   // ── 질문 ─────────────────────────────────────────
-  ctx.fillStyle = c.head
-  ctx.font = `700 ${qSize}px ${ff}`
-  qLines.forEach((line, i) => ctx.fillText(line, W / 2, yQ + i * qLineH))
+  if (storybook) {
+    const bx = PAD + 32
+    const bw = inner - 64
+    const tail = 26
+    // 말풍선 — 판과 같은 세 겹(그림자 · 잉크 선) + 아래 가운데 꼬리
+    const bubble = (dy: number) => {
+      roundRect(ctx, bx, yQ + dy, bw, bubbleH, 40)
+      ctx.moveTo(W / 2 - tail, yQ + dy + bubbleH)
+      ctx.lineTo(W / 2, yQ + dy + bubbleH + tail)
+      ctx.lineTo(W / 2 + tail, yQ + dy + bubbleH)
+    }
+    ctx.save()
+    ctx.globalAlpha = 0.82
+    ctx.fillStyle = c.head
+    bubble(6)
+    ctx.fill()
+    ctx.restore()
+    ctx.fillStyle = c.surface
+    bubble(0)
+    ctx.fill()
+    ctx.strokeStyle = c.head
+    ctx.lineWidth = 4
+    ctx.lineJoin = 'round'
+    roundRect(ctx, bx, yQ, bw, bubbleH, 40)
+    ctx.stroke()
+    // 꼬리 — 판 테두리와 이어지게 밑변은 판 색으로 덮고 두 빗변만 긋는다
+    ctx.fillStyle = c.surface
+    ctx.fillRect(W / 2 - tail + 3, yQ + bubbleH - 3, tail * 2 - 6, 6)
+    ctx.beginPath()
+    ctx.moveTo(W / 2 - tail, yQ + bubbleH)
+    ctx.lineTo(W / 2, yQ + bubbleH + tail)
+    ctx.lineTo(W / 2 + tail, yQ + bubbleH)
+    ctx.stroke()
+
+    // 「Q」 배지 — 말풍선 왼쪽 위 모서리에 걸친다
+    const qr = 34
+    const qx = bx + 46
+    const qy = yQ
+    ctx.fillStyle = c.accent
+    ctx.beginPath()
+    ctx.arc(qx, qy, qr, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.lineWidth = 4
+    ctx.stroke()
+    ctx.fillStyle = c.onAccent
+    ctx.font = `${headWeight} 38px ${hf}`
+    ctx.textBaseline = 'middle'
+    ctx.fillText('Q', qx, qy + 2)
+
+    ctx.fillStyle = c.head
+    ctx.font = `700 ${qSize}px ${ff}`
+    qLines.forEach((line, i) => ctx.fillText(line, W / 2, yQ + bubblePad + qLineH * (i + 0.5)))
+    ctx.textBaseline = 'top'
+  } else {
+    ctx.fillStyle = c.head
+    ctx.font = `700 ${qSize}px ${ff}`
+    qLines.forEach((line, i) => ctx.fillText(line, W / 2, yQ + i * qLineH))
+  }
 
   // ── 카드 ─────────────────────────────────────────
   const cx = (W - cardW) / 2

@@ -96,6 +96,7 @@ export function useQuestionImage(question: Question, drawn: DrawnCard[]) {
         accent: c.primary,
         // 머리글 그림자 — 연분홍 바탕 위에서 보이는 포인트색 (wash 는 바탕과 너무 가깝다)
         pop: c.accent,
+        onAccent: c.onPrimary,
       },
       fontFamily: getComputedStyle(document.body).fontFamily || 'sans-serif',
     }))
