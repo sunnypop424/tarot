@@ -318,3 +318,9 @@
   color: var(--color-fg-3);
   text-align: center;
 }
+/* 슬롯 크레딧 (그림 작가·주최) — 면책 문구 바로 밑, 줄바꿈 그대로 (`Disclaimer.tsx`) */
+.disclaimer__credit {
+  margin-top: var(--space-sm);
+  white-space: pre-line;
+  line-height: 1.6;
+}

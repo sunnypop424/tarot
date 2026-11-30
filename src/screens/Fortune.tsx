@@ -1,3 +1,4 @@
+import { Disclaimer } from '@/components/Disclaimer'
 import { ChevronRight } from 'lucide-react'
 
 import { CardBack } from '@/components/CardBack'
@@ -120,7 +121,7 @@ export function Fortune() {
         </section>
       )}
 
-      <p className="t-text-xxs disclaimer">{t('타로는 재미와 성찰을 위한 것이에요.')}</p>
+      <Disclaimer />
     </div>
   )
 }

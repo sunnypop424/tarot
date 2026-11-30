@@ -1,3 +1,4 @@
+import { Disclaimer } from '@/components/Disclaimer'
 import { useState } from 'react'
 
 import { CardFace } from '@/components/CardFace'
@@ -88,7 +89,7 @@ export function Cards() {
         ))}
       </ul>
 
-      <p className="t-text-xxs disclaimer">{t('타로는 재미와 성찰을 위한 것이에요.')}</p>
+      <Disclaimer />
     </div>
   )
 }

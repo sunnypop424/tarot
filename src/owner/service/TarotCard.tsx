@@ -225,6 +225,18 @@ export function DecorCard({ draft, patch }: { draft: Slot; patch: (change: Parti
           </select>
         </Field>
       </div>
+      <div style={{ marginTop: 14 }}>
+        <Field label="화면 아래 크레딧" hint="「타로는 재미와 성찰을 위한 것이에요.」 밑에 작게 나와요. 줄을 바꾸면 화면에서도 바뀌어요.">
+          <textarea
+            value={d.credit}
+            rows={2}
+            onChange={(e) => patch({ credit: e.target.value })}
+            style={{ ...CSS.input, height: 'auto', padding: 9, resize: 'vertical', fontFamily: 'inherit' }}
+            placeholder={'그림 : 작가 이름 (@계정)\npresent by.주최'}
+            data-tarot-credit
+          />
+        </Field>
+      </div>
     </Card>
   )
 }

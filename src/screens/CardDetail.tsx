@@ -1,3 +1,4 @@
+import { Disclaimer } from '@/components/Disclaimer'
 import { useParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 
@@ -82,7 +83,7 @@ export function CardDetail() {
         {t('도감으로')}
       </button>
 
-      <p className="t-text-xxs disclaimer">{t('타로는 재미와 성찰을 위한 것이에요.')}</p>
+      <Disclaimer />
     </div>
   )
 }

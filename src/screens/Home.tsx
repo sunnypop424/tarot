@@ -1,3 +1,4 @@
+import { Disclaimer } from '@/components/Disclaimer'
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Heart, Coins, Briefcase } from 'lucide-react'
@@ -64,7 +65,7 @@ export function Home() {
       {/* 기간이 바뀌면 카드도 새로 그려야 플립이 다시 걸린다 */}
       <PeriodPanel key={periodId} category={period} />
 
-      <p className="t-text-xxs disclaimer">{t('타로는 재미와 성찰을 위한 것이에요.')}</p>
+      <Disclaimer />
     </div>
   )
 }

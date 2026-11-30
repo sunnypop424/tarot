@@ -1,3 +1,4 @@
+import { Disclaimer } from '@/components/Disclaimer'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Download, Info, Share2 } from 'lucide-react'
@@ -268,7 +269,7 @@ function Result({ category, drawn, synthesis, onRedraw, onDone }: ResultProps) {
         </button>
       </div>
 
-      <p className="t-text-xxs disclaimer">{t('타로는 재미와 성찰을 위한 것이에요.')}</p>
+      <Disclaimer />
     </div>
   )
 }

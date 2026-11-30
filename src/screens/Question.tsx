@@ -1,3 +1,4 @@
+import { Disclaimer } from '@/components/Disclaimer'
 import { BrandTitle } from '@/components/BrandTitle'
 import { useState } from 'react'
 import { Download, Info, Share2 } from 'lucide-react'
@@ -104,7 +105,7 @@ function QuestionFlow({ question }: { question: QuestionType }) {
         </button>
       </div>
 
-      <p className="t-text-xxs disclaimer">{t('타로는 재미와 성찰을 위한 것이에요.')}</p>
+      <Disclaimer />
     </div>
   )
 }
