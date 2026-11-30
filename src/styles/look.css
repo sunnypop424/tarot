@@ -310,3 +310,28 @@
 .app[data-look='storybook'] [data-reading-text] [data-card-name] {
   font-family: var(--look-display-font);
 }
+
+/*
+ * 키 작은 폰(아이폰 SE 667 · 갤럭시 S 740) — 뽑기 화면이 **스크롤 없이 한 화면**에 들어오게 여백만 줄인다
+ * (카드·로고 크기는 그대로). 760 은 덱이 2줄로 바뀌는 기준(`DeckSpread` TALL_SCREEN)과 같다.
+ * 실측(11/30): 줄이기 전 SE 60px · 갤럭시 S 11px 넘쳤다.
+ */
+@media (max-height: 759px) {
+  .app[data-look='storybook'] .screen {
+    padding-top: calc(var(--space-md) + 26px);
+  }
+  .app[data-look='storybook'] [data-brand-title] .screen__lead {
+    margin: 16px 4px var(--space-base);
+    padding: 12px 18px;
+  }
+  .app[data-look='storybook'] [data-deck-table] {
+    padding-top: 12px;
+  }
+  .app[data-look='storybook'] .screen:has([data-deck-table]) [data-on-cloth]:last-child {
+    padding-bottom: var(--space-md);
+  }
+  /* 덱 ↔ 고른 카드 자리 사이 */
+  .app[data-look='storybook'] :has(> [data-deck-table]) {
+    gap: var(--space-xs);
+  }
+}

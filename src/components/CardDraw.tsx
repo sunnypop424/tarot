@@ -94,13 +94,16 @@ export function CardDraw({
           phase={phase}
         />
 
-        <p className={`t-text-s t-muted ${styles.count}`} data-on-cloth>
-          {phase !== 'idle'
-            ? t('카드를 섞고 있어요…')
-            : done
-              ? t('다 골랐어요')
-              : t('{total}장 중 {n}장 골랐어요', { total: cardCount, n: selected.length })}
-        </p>
+        {/* 한 장만 고를 땐 「1장 중 0장」 이 셀 게 없다 — 여러 장 스프레드에서만 (11/30) */}
+        {cardCount > 1 && (
+          <p className={`t-text-s t-muted ${styles.count}`} data-on-cloth>
+            {phase !== 'idle'
+              ? t('카드를 섞고 있어요…')
+              : done
+                ? t('다 골랐어요')
+                : t('{total}장 중 {n}장 골랐어요', { total: cardCount, n: selected.length })}
+          </p>
+        )}
       </div>
 
       <div className={styles.actions} data-on-cloth>

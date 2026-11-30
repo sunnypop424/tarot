@@ -23,39 +23,51 @@ export type ShufflePhase = 'idle' | 'gather' | 'deal'
  *    카드가 커진 만큼 **줄끼리 더 겹쳐**(82) 덱 전체 높이는 거의 그대로다 — 한 화면 제약 유지.
  */
 export type DeckSize = 'normal' | 'large'
+/** 고른 카드가 놓이는 자리 폭 — 덱 카드보다 조금 크게 (덱에서 집어 올린 카드가 작아지면 어색하다) */
+export const SLOT_W: Record<DeckSize, number> = { normal: 68, large: 84 }
 const SIZES: Record<DeckSize, { w: number; overlap: number }> = {
   normal: { w: 56, overlap: 52 },
   large: { w: 72, overlap: 82 },
 }
 
-/** 부채꼴 반쪽이 차지할 수 있는 최대 폭 (모바일 360px 기준, 좌우 패딩 제외) */
+/** 부채꼴 반쪽이 차지할 수 있는 최대 폭 — 넓은 화면에서도 이 이상은 안 벌린다 */
 const HALF_SPAN = 140
+/** 좁은 화면에서도 이보다는 안 좁힌다 — 더 좁히면 카드 사이 노출 폭이 손가락보다 좁아진다 */
+const MIN_HALF_SPAN = 96
+/** 화면 양끝에 남길 여유 */
+const EDGE = 8
 /** 한 줄 부채꼴의 최대 벌어짐 각도 */
 const MAX_ANGLE = 18
 const MAX_ANGLE_RAD = (MAX_ANGLE * Math.PI) / 180
-
-/**
- * 부채꼴 중심(피벗)을 카드 아래 먼 지점에 둔다.
- * 반지름 R 은 "양 끝 카드가 HALF_SPAN 만큼 벌어지는" 조건에서 역산 — R = S / sin(A).
- * 이때 이웃 카드 간 겹침 노출 폭은 R * Δθ 로 자동 결정된다 (8장 기준 약 38px).
- */
-const RADIUS = HALF_SPAN / Math.sin(MAX_ANGLE_RAD)
-/** 양 끝 카드가 아래로 처지는 양 */
-const ARC_DIP = RADIUS * (1 - Math.cos(MAX_ANGLE_RAD))
 
 /**
  * 크기에서 나머지를 잰다. 비율은 `lib/card.ts` 가 단일 소스다 — 예전엔 `(CARD_W * 5) / 3` 이 박혀
  * 있었는데, 카드 비율을 63×88 로 바꾸자 **CSS 만 따라오고 이 값은 옛 비율로 남아** 줄 높이·피벗이
  * 실제 카드와 어긋났다.
  */
-function geometry(size: DeckSize) {
+function geometry(size: DeckSize, viewportW: number) {
   const { w, overlap } = SIZES[size]
   const h = w / CARD_RATIO
+  /**
+   * **부채꼴 폭을 화면 폭에 맞춘다.** 양 끝 카드는 18° 기울어 차지하는 폭이 카드보다 넓다
+   * (w·cos + h·sin). 예전엔 반쪽 폭이 140 고정이라 폭 320 화면은 기본 크기도, 큰 카드는 375 이하가
+   * 전부 양끝이 잘렸다 (11/30 실측). 넓은 화면에선 그대로 140.
+   */
+  const tilted = w * Math.cos(MAX_ANGLE_RAD) + h * Math.sin(MAX_ANGLE_RAD)
+  const halfSpan = Math.max(MIN_HALF_SPAN, Math.min(HALF_SPAN, (viewportW - EDGE * 2 - tilted) / 2))
+  /**
+   * 부채꼴 중심(피벗)을 카드 아래 먼 지점에 둔다.
+   * 반지름 R 은 "양 끝 카드가 halfSpan 만큼 벌어지는" 조건에서 역산 — R = S / sin(A).
+   * 이때 이웃 카드 간 겹침 노출 폭은 R * Δθ 로 자동 결정된다 (8장·140 기준 약 38px).
+   */
+  const radius = halfSpan / Math.sin(MAX_ANGLE_RAD)
+  /** 양 끝 카드가 아래로 처지는 양 */
+  const arcDip = radius * (1 - Math.cos(MAX_ANGLE_RAD))
   return {
     cardW: w,
     /** transform-origin 의 y (카드 상단 기준) — 카드 중심에서 R 만큼 아래 */
-    pivot: RADIUS + h / 2,
-    rowH: Math.round(h + 20 + ARC_DIP),
+    pivot: radius + h / 2,
+    rowH: Math.round(h + 20 + arcDip),
     /** 줄끼리 세로로 겹치는 양 — 덱 + 슬롯이 모바일 한 화면에 들어와야 한다 */
     overlap,
   }
@@ -66,17 +78,18 @@ const MAX_PER_ROW = 12
 /** 이 높이 미만이면 줄 수를 줄여 한 화면에 욱여넣는다 (iPhone SE 667 등) */
 const TALL_SCREEN = 760
 
-/** 화면 높이에 따라 줄 수를 정한다 — 큰 화면 3줄, 작은 화면 2줄 */
-function useMaxRows(): number {
-  const [tall, setTall] = useState(() => window.innerHeight >= TALL_SCREEN)
+/** 화면 크기 — 높이로 줄 수(큰 화면 3줄, 작은 화면 2줄), 폭으로 부채꼴 폭을 정한다 */
+function useViewport(): { maxRows: number; width: number } {
+  const read = () => ({ maxRows: window.innerHeight >= TALL_SCREEN ? 3 : 2, width: window.innerWidth })
+  const [vp, setVp] = useState(read)
 
   useEffect(() => {
-    const onResize = () => setTall(window.innerHeight >= TALL_SCREEN)
+    const onResize = () => setVp(read())
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  return tall ? 3 : 2
+  return vp
 }
 
 /** 줄당 장수 — 많을수록 촘촘히 겹치고 줄 수가 준다 */
@@ -126,9 +139,9 @@ interface DeckSpreadProps {
  * 고르지 않은 카드는 끝까지 공개하지 않는다 (PLANNING.md §2).
  */
 export function DeckSpread({ count, taken, onPick, disabled, phase, size = 'normal' }: DeckSpreadProps) {
-  const g = geometry(size)
   const t = useT()
-  const maxRows = useMaxRows()
+  const { maxRows, width } = useViewport()
+  const g = geometry(size, width)
   const fullRow = perRow(count, maxRows)
   const rows = toRows(count, maxRows)
 

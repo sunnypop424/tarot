@@ -13,7 +13,8 @@
 .slot {
   position: relative;
   width: 100%;
-  max-width: 68px;
+  /* 덱 카드보다 조금 크게 — 크기는 덱 크기를 따른다 (`SLOT_W`, CardPicker) */
+  max-width: var(--slot-w, 68px);
 }
 
 /**

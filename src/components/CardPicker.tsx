@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
 import { X } from 'lucide-react'
 
 import { CardBack } from './CardBack'
-import { DeckSpread, type ShufflePhase } from './DeckSpread'
+import { SLOT_W, DeckSpread, type ShufflePhase } from './DeckSpread'
 import { useT } from '@/i18n'
 import styles from './CardPicker.module.css'
 
@@ -47,6 +47,7 @@ export function CardPicker({
 }: CardPickerProps) {
   const t = useT()
   const slot = useSlot()
+  const deckSize = tarotDisplay(slot).deckSize
   const slotRefs = useRef<(HTMLDivElement | null)[]>([])
   const [flight, setFlight] = useState<Flight | null>(null)
   /** 두 번째 프레임에 목적지로 transform 을 걸어야 트랜지션이 산다 */
@@ -101,7 +102,7 @@ export function CardPicker({
       {/* `data-deck-table` — 동화책 느낌에서 덱이 보라 탁자 위에 놓인다 (look.css) */}
       <div data-deck-table>
         <DeckSpread
-          size={tarotDisplay(slot).deckSize}
+          size={deckSize}
           count={count}
           taken={selected}
           onPick={handlePick}
@@ -111,7 +112,7 @@ export function CardPicker({
       </div>
 
       {/* 고른 카드가 놓이는 자리 — 덱 아래 */}
-      <div className={styles.slots} data-on-cloth>
+      <div className={styles.slots} data-on-cloth style={{ '--slot-w': `${SLOT_W[deckSize]}px` } as CSSProperties}>
         {Array.from({ length: slotCount }, (_, i) => {
           const deckIndex = selected[i]
           // 날아오는 중인 슬롯은 아직 비어 있어야 한다 (날아가는 카드가 그 자리를 덮는다)
@@ -142,7 +143,8 @@ export function CardPicker({
                   />
                 )}
               </div>
-              <span className={`t-text-xxs t-muted ${styles.slotLabel}`}>{t(slotLabels[i])}</span>
+              {/* 한 장만 고를 땐 자리 이름(「답」)이 가를 게 없다 — 3장 스프레드에서만 */}
+              {slotCount > 1 && <span className={`t-text-xxs t-muted ${styles.slotLabel}`}>{t(slotLabels[i])}</span>}
             </div>
           )
         })}
