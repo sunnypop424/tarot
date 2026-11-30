@@ -29,6 +29,9 @@ export function TabBar() {
   const tabs = useTabs(TABS)
   const t = useT()
 
+  // 하나뿐이면 고를 게 없다 — 탭바째 안 그린다 (`useSoloShell`, 셸이 여백도 같이 뺀다)
+  if (tabs.length <= 1) return null
+
   return (
     <nav className="tabbar" aria-label={t('주요 메뉴')}>
       {tabs.map(({ to, label, icon: Icon }) => (

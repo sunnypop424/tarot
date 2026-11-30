@@ -12,6 +12,7 @@ import { LangBar } from '@/components/LangBar'
 import { TabBar } from '@/components/TabBar'
 import { Splash } from '@/components/Splash'
 import { TopNav } from '@/components/TopNav'
+import { useSoloShell } from '@/slot/tabs'
 import { Home } from '@/screens/Home'
 import { Fortune } from '@/screens/Fortune'
 import { Draw } from '@/screens/Draw'
@@ -156,10 +157,19 @@ function SlotLayout() {
 
   const ServiceApp = SERVICE_APPS[getSlotService(slot)]
   if (ServiceApp) return <ServiceApp />
+  return <TarotShell />
+}
 
+/**
+ * 타로 셸. `SlotLayout` 의 이른 반환들 뒤라 훅을 거기서 못 부른다 — 그래서 따로 뺐다.
+ * 탭이 하나뿐이면 `.app--solo` — 탭바가 없고(여백도 뺀다), 넓은 화면에서도 상단 네비 대신
+ * 화면 안의 로고·언어 고르개를 쓴다 (`useSoloShell`).
+ */
+function TarotShell() {
+  const solo = useSoloShell()
   return (
     <QuestionsProvider>
-      <div className="app">
+      <div className={solo ? 'app app--solo' : 'app'} data-solo-shell={solo || undefined}>
         {/* 데스크톱: 상단 네비 (모바일에선 CSS 로 숨김). 모바일 도감은 하단 탭바에 있다 */}
         <TopNav />
 

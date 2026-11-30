@@ -277,7 +277,7 @@ export function QuestionEditor() {
               범위는 슬롯 설정이라 최고관리자만 바꾼다 — 여긴 결과만 알려준다 */}
           <p className="ad-card__desc">
             이 슬롯의 카드 범위({effDeck === 'major' ? t('메이저 22장') : t('전체 78장')})는 여기서 바꿀 수
-            없어요 · 한 장 뽑고 역방향 50%로 나와요.
+            없어요 · 한 장 뽑아요. 아래 「역방향 사용」 을 켜면 역방향이 50%로 나와요.
           </p>
 
           <div style={{ marginTop: 18 }}>

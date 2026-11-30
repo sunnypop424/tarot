@@ -28,8 +28,15 @@ export interface TarotDisplay {
  * 메인 화면을 포스터로 뜯어고치는 대신, 들어오는 순간에만 보여 준다.
  */
 export interface SplashConfig {
-  /** 슬롯 이미지 — null 이면 스플래시가 없다 */
+  /** 가운데 이미지(포스터·로고) — 이것과 `bgImage` 가 둘 다 없으면 스플래시가 없다 */
   image: string | null
+  /**
+   * 바탕색 — 이미지 바깥(contain 일 때 남는 자리)을 채운다. 비면 **슬롯 캔버스색**을 따른다
+   * (`serviceTheme` 과 같은 이유: 리터럴 기본값을 박으면 편집기에서 고른 테마색이 안 닿는다).
+   */
+  bgColor: string | null
+  /** 바탕 이미지 — 화면을 늘 꽉 채운다(cover). 바탕색 위, 가운데 이미지 아래에 깔린다 */
+  bgImage: string | null
   /** `contain` = 화면 안에 통째로(크기 %로 줄인다) · `cover` = 화면을 꽉 채운다(가장자리가 잘린다) */
   fit: 'contain' | 'cover'
   /** contain 일 때 화면 대비 크기(%) — 폭·높이 둘 다 이 비율 안에 들어간다 */
@@ -38,7 +45,17 @@ export interface SplashConfig {
   duration: number
 }
 
-export const SPLASH_DEFAULT: SplashConfig = { image: null, fit: 'contain', size: 70, duration: 1.5 }
+export const SPLASH_DEFAULT: SplashConfig = {
+  image: null,
+  bgColor: null,
+  bgImage: null,
+  fit: 'contain',
+  size: 70,
+  duration: 1.5,
+}
+
+/** 스플래시를 띄울 게 있나 — 가운데 이미지나 바탕 이미지 둘 중 하나면 된다 */
+export const hasSplash = (s: SplashConfig) => !!(s.image || s.bgImage)
 export const SPLASH_SIZE = { min: 20, max: 100 }
 export const SPLASH_DURATION = { min: 0.5, max: 5 }
 

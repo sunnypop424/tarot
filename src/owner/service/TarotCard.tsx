@@ -5,7 +5,7 @@ import { SPLASH_DURATION, SPLASH_SIZE, tarotDisplay, type TarotDisplay } from '@
 import { newSpecialId, SPECIAL_MAX, type SpecialCardDef } from '@/data/specialCards'
 import { I18nField } from '@/admin/I18nField'
 import type { Slot } from '@/types/slot'
-import { CSS, Card, Field } from '../editorUi'
+import { CSS, Card, Field, SwatchColor } from '../editorUi'
 import { ImageField } from '../ImageField'
 
 /**
@@ -144,15 +144,35 @@ export function SplashCard({ draft, patch }: { draft: Slot; patch: (change: Part
   return (
     <Card title="스플래시 화면">
       <p style={{ margin: '0 0 13px', ...CSS.hint }}>
-        방문자가 처음 들어올 때 잠깐 뜨는 포스터예요. 한 번 열면 같은 창에선 다시 안 뜨고, 누르면 바로 넘어가요.
-        이미지가 없으면 스플래시도 없어요. 미리보기 화면에서 「스플래시」 를 고르면 확인할 수 있어요.
+        방문자가 처음 들어올 때 화면 전체를 덮는 포스터예요. 한 번 열면 같은 창에선 다시 안 뜨고, 누르면 바로
+        넘어가요. 바탕(색·이미지) 위에 가운데 이미지가 얹혀요 — 포스터 한 장만 올려도, 바탕 그림 + 로고 조합으로도
+        돼요. 가운데 이미지와 바탕 이미지가 둘 다 없으면 스플래시도 없어요. 미리보기 화면에서 「스플래시」 를 고르면
+        확인할 수 있어요.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 16 }}>
-        <Field label="스플래시 이미지">
-          <ImageField slug={draft.slug} label="스플래시 이미지" name="splash" value={s.image} onChange={(v) => set({ image: v })} thumbW={52} thumbH={78} hint="포스터를 올려요. 폭 1080px · WebP 로 줄여 올리면 빨리 떠요." />
-        </Field>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Field label="채우기">
+          <Field label="가운데 이미지">
+            <ImageField slug={draft.slug} label="가운데 이미지" name="splash" value={s.image} onChange={(v) => set({ image: v })} thumbW={52} thumbH={78} hint="포스터나 로고를 올려요. 폭 1080px · WebP 로 줄여 올리면 빨리 떠요." />
+          </Field>
+          <Field label="바탕 이미지">
+            <ImageField slug={draft.slug} label="바탕 이미지" name="splash-bg" value={s.bgImage} onChange={(v) => set({ bgImage: v })} thumbW={52} thumbH={78} hint="화면을 늘 꽉 채워요(가장자리가 잘릴 수 있어요). 없으면 바탕색만 깔려요." />
+          </Field>
+          <div data-splash-bgcolor>
+            <SwatchColor
+              label="바탕색"
+              hint={s.bgColor ? '가운데 이미지 바깥 자리를 채워요.' : '비워 두면 테마 배경색을 따라가요.'}
+              value={s.bgColor ?? draft.theme.colors.canvas}
+              onChange={(v) => set({ bgColor: v || null })}
+            />
+            {s.bgColor && (
+              <button type="button" style={{ ...CSS.ghostPill, marginTop: 6 }} onClick={() => set({ bgColor: null })} data-splash-bgcolor-reset>
+                테마 배경색 따르기
+              </button>
+            )}
+          </div>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Field label="가운데 이미지 채우기">
             <select value={s.fit} onChange={(e) => set({ fit: e.target.value as typeof s.fit })} style={CSS.select} data-splash-fit>
               <option value="contain">화면 안에 통째로 (크기 조절)</option>
               <option value="cover">화면 꽉 채우기 (가장자리 잘림)</option>

@@ -1,4 +1,8 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+
 import { usePreview, useSlot } from '@/slot/SlotProvider'
+import { useSlotPath } from '@/slot/useSlotPath'
 import { cssUrl, useImageAsset } from '@/lib/image'
 import { useDeviceView } from '@/lib/device'
 import { resolveLogo } from '@/data/logo'
@@ -11,12 +15,32 @@ import { resolveLogo } from '@/data/logo'
  * (`src/data/logo.ts`). 편집기 미리보기에선 편집기가 고른 기기를 따른다.
  *
  * 이미지는 background-image 로만 그린다 (lib/image.ts) — 폭은 높이 × 원본 비율로 잡는다.
+ *
+ * **누르면 늘 메인(`/{slug}`)으로 간다.** 감싸는 쪽이 이미 링크면(상단 네비 브랜드) `home={false}`
+ * — 링크 안에 링크를 넣지 않는다. 메인이 운세 탭으로 넘어가는 슬롯(기간 운세를 다 끈)은
+ * `Home` 의 `Navigate` 가 받아 준다.
  */
-export function Logo({ className, maxHeight }: {
+export function Logo({ className, maxHeight, home = true }: {
   className?: string
   /** 들어갈 자리가 좁을 때(상단 네비) — 세로형 96px 이 바를 밀어내지 않게 상한을 건다 */
   maxHeight?: number
+  /** 메인으로 가는 링크로 감쌀지 — 감싸는 쪽이 이미 링크면 false */
+  home?: boolean
 }) {
+  const mark = <LogoMark className={home ? undefined : className} maxHeight={maxHeight} />
+  return home ? <HomeLink className={className}>{mark}</HomeLink> : mark
+}
+
+function HomeLink({ className, children }: { className?: string; children: ReactNode }) {
+  const { path } = useSlotPath()
+  return (
+    <Link to={path('')} className={className} style={{ color: 'inherit', textDecoration: 'none' }} data-logo-home>
+      {children}
+    </Link>
+  )
+}
+
+function LogoMark({ className, maxHeight }: { className?: string; maxHeight?: number }) {
   const { theme } = useSlot()
   const preview = usePreview()
   const view = useDeviceView(preview?.device)

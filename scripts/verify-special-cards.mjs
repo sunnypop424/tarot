@@ -172,9 +172,35 @@ await setup({ hidden: ['today', 'weekly', 'monthly', 'love', 'money', 'career', 
 await open('/')
 ok(page.url().endsWith(`/${SLUG}/fortune`), `기본 운세 전부 끔 — 홈 → 운세로 (${page.url()})`)
 body = await text()
-ok(body.includes('질문 타로') && !body.includes('금전'), '질문 타로만 남는다')
+ok((await count('[data-fortune-hero] button.list-row')) > 0 && !body.includes('금전'), '질문 타로만 남는다 (히어로)')
+ok(!body.includes('질문 타로') && (await count('.screen__title')) === 0, '「운세」·「질문 타로」 제목 대신 로고')
+ok((await count('[data-fortune-hero] [data-logo-home]')) === 1, '히어로에 로고')
 ok((await count('.tabbar__item')) === 2, '탭 = 운세·도감')
 await page.screenshot({ path: join(outDir, 'special-5-only-questions.png') })
+
+// 도감까지 끄면 탭이 하나 — 탭바를 안 그리고 그 자리 여백도 뺀다
+await setup({ hidden: ['today', 'weekly', 'monthly', 'love', 'money', 'career', 'yesno'], codex: false })
+await open('/')
+ok((await count('.tabbar')) === 0, '탭 하나 — 탭바 없음')
+ok((await count('[data-solo-shell]')) === 1, '셸이 solo')
+const pad = await page.$eval('.app__scroll', (el) => parseFloat(getComputedStyle(el).paddingBottom))
+ok(pad < 10, `탭바 자리 여백 빠짐 (${pad}px)`)
+await page.screenshot({ path: join(outDir, 'special-5-solo.png') })
+
+// 로고는 늘 메인으로 — 질문 화면에서 눌러도 슬롯 첫 화면으로 돌아온다
+await setup({ hidden: ['weekly', 'monthly'] })
+await open('/fortune')
+await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true })
+await open('/')
+await page.click('[data-logo-home]')
+await wait(300)
+ok(page.url().endsWith(`/${SLUG}`), `홈 로고 → 메인 (${page.url()})`)
+await setup({ hidden: ['today', 'weekly', 'monthly', 'love', 'money', 'career', 'yesno'], codex: false })
+await open('/cards')
+await open('/')
+await page.click('[data-logo-home]')
+await wait(300)
+ok(page.url().endsWith(`/${SLUG}/fortune`), `질문만 남은 슬롯 로고 → 메인(운세) (${page.url()})`)
 
 // ── 6. 스플래시 — 처음 한 번 뜨고, 시간이 지나면 걷히고, 같은 세션엔 다시 안 뜬다 ──
 await setup({ splash: { image: '/app-icon-512.png', fit: 'contain', size: 50, duration: 1 } })
@@ -183,11 +209,44 @@ await page.waitForSelector('[data-splash]', { timeout: 3000 }).catch(() => null)
 ok((await count('[data-splash]')) === 1, '스플래시가 뜬다')
 const splashBg = await page.$eval('[data-splash] [role=img]', (el) => getComputedStyle(el).backgroundImage).catch(() => '')
 ok(splashBg.includes('app-icon-512'), '스플래시 이미지는 background-image')
+const portal = await page.$eval('[data-splash]', (el) => {
+  const r = el.getBoundingClientRect()
+  const hits = [[1, 1], [innerWidth - 2, innerHeight - 2], [innerWidth / 2, innerHeight - 10]]
+  return {
+    parent: el.parentElement.tagName,
+    full: r.x === 0 && r.y === 0 && r.width === innerWidth && r.height === innerHeight,
+    top: hits.every(([x, y]) => el.contains(document.elementFromPoint(x, y))),
+    bg: getComputedStyle(el).backgroundColor,
+  }
+})
+ok(portal.parent === 'BODY', '스플래시는 body 포털 (조상 쌓임 맥락에 안 갇힌다)')
+ok(portal.full && portal.top, '스플래시는 화면 전체 · 맨 위 (모서리·탭바 자리까지)')
 await page.screenshot({ path: join(outDir, 'special-6-splash.png') })
 await wait(2200)
 ok((await count('[data-splash]')) === 0, '시간이 지나면 걷힌다')
 await open('/')
 ok((await count('[data-splash]')) === 0, '같은 세션에선 다시 안 뜬다')
+
+// 바탕색 + 바탕 이미지 조합 · 바탕 이미지만으로도 뜬다
+const clearSeen = () => page.evaluate(() => sessionStorage.clear())
+await setup({ splash: { image: '/app-icon-192.png', bgColor: '#ffd6e8', bgImage: '/app-icon-512.png', fit: 'contain', size: 30, duration: 5 } })
+await clearSeen()
+await page.goto(`${BASE}/${SLUG}`, { waitUntil: 'networkidle0' })
+await wait(400)
+const layers = await page.evaluate(() => ({
+  color: getComputedStyle(document.querySelector('[data-splash]')).backgroundColor,
+  bg: getComputedStyle(document.querySelector('[data-splash-bg]') ?? document.body).backgroundImage,
+  bgSize: getComputedStyle(document.querySelector('[data-splash-bg]') ?? document.body).backgroundSize,
+  fg: getComputedStyle(document.querySelector('[data-splash-image]') ?? document.body).backgroundImage,
+}))
+ok(layers.color === 'rgb(255, 214, 232)', `바탕색 (${layers.color})`)
+ok(layers.bg.includes('app-icon-512') && layers.bgSize === 'cover', '바탕 이미지 — cover')
+ok(layers.fg.includes('app-icon-192'), '가운데 이미지가 바탕 위에')
+await page.screenshot({ path: join(outDir, 'special-6-splash-layers.png') })
+await setup({ splash: { image: null, bgImage: '/app-icon-512.png', duration: 5 } })
+await clearSeen()
+await page.goto(`${BASE}/${SLUG}`, { waitUntil: 'networkidle0' })
+ok((await count('[data-splash]')) === 1 && (await count('[data-splash-image]')) === 0, '바탕 이미지만 있어도 뜬다')
 
 // ── 7. 로고 — 기기·방향별 모양 ───────────────────────
 async function setupLogo(use) {

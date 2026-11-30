@@ -41,7 +41,7 @@ export function TopNav() {
     <nav className="topnav" aria-label={t('주요 메뉴')}>
       <div className="topnav__inner">
         <NavLink to={path('')} end className="topnav__brand" aria-label={t('홈')}>
-          <Logo maxHeight={40} />
+          <Logo maxHeight={40} home={false} />
         </NavLink>
         <div className="topnav__links">
           {links.map(({ to, label, icon: Icon }) => (

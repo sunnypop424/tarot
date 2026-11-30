@@ -120,6 +120,21 @@
 .topnav {
   display: none;
 }
+/**
+ * 탭이 하나뿐인 슬롯 (`useSoloShell`) — 탭바를 안 그리니 그 자리 여백도 뺀다.
+ * 넓은 화면에서도 상단 네비(로고 + 링크 하나)를 안 세운다 — 화면이 로고를 직접 크게 싣고
+ * (`Fortune` 의 히어로), 언어 고르개는 모바일과 같은 떠 있는 자리를 쓴다.
+ * 넓은 화면 규칙보다 특이도가 높아(클래스 둘) 아래 미디어쿼리를 이긴다.
+ */
+.app--solo .app__scroll {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.app--solo .langbar--mobile {
+  display: flex;
+}
+.app--solo .topnav {
+  display: none;
+}
 @media (min-width: 720px) {
   .langbar--mobile {
     display: none;

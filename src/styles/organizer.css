@@ -1565,7 +1565,13 @@
   align-items: center;
   justify-content: center;
 }
-.ad-check[data-on] .ad-check__box {
+.ad-check[data-on] .ad-check__box,
+/*
+ * 판 없는 체크(`.ad-checkbare`)는 켜짐을 **상자 자신**의 `data-on` 에 단다 — 위 규칙은 판
+ * (`.ad-check[data-on]`)만 봐서 여기엔 안 걸렸고, 흰 바탕에 흰 ✓ 라 늘 꺼진 것처럼 보였다
+ * (질문 「역방향 사용」·「방문자에게 공개」, 포토카드 저장 허용, 퀴즈 보이기).
+ */
+.ad-check__box[data-on] {
   background: var(--ad-key);
   border-color: var(--ad-key);
 }

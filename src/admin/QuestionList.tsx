@@ -22,7 +22,8 @@ function blankQuestion(): Question {
     cardCount: QUESTION_CARD_COUNT,
     deck: 'major',
     spreadCount: null,
-    allowReversed: true,
+    // 기본은 끔 — 켜면 카드마다 답변을 두 벌 써야 한다. 꺼 두면 역방향 입력칸도 안 보인다
+    allowReversed: false,
     reversedRate: REVERSED_RATE,
     fallbackAspect: 'general',
     answers: {},

@@ -513,6 +513,7 @@ export const EN: Record<string, string> = {
   '특별 카드': 'Special card',
   '특별': 'Special',
   '없는 페이지': 'Page not found',
+  '질문을 고르면 카드가 답해 드려요': 'Pick a question and the cards will answer',
   '아직 준비 중인 질문이에요. 조금만 기다려 주세요.': 'Questions are being prepared. Please check back soon.',
   '이미지로 저장': 'Save as image',
   '질문 타로 결과': 'Question tarot result',

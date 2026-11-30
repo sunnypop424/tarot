@@ -8,3 +8,88 @@
   height: 56px;
   border: 1px solid var(--color-border);
 }
+
+/* ── 히어로 — 기본 운세를 다 껐거나 탭이 하나뿐일 때 (Fortune.tsx 머리말) ───────── */
+
+/* 홈(`Home.module.css .home`)과 같은 규칙: 남으면 세로 가운데, 넘치면 위로 붙인다 */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  min-height: 100%;
+}
+
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 380px;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.heroHead {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xl);
+  text-align: center;
+}
+
+.heroLogo {
+  margin-bottom: var(--space-base);
+}
+/* 넓은 화면 — 상단 네비 브랜드에 이미 로고가 있다 (홈과 같다). 탭이 하나뿐이면 네비가 없어 남긴다 */
+@media (min-width: 720px) {
+  .heroLogo:not(.heroLogoAlways) {
+    display: none;
+  }
+}
+
+/* 카드 세 장 부채 — 장식. 테마 카드 뒷면을 그대로 쓴다 */
+.fan {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-lg);
+}
+.fanCard {
+  width: 72px;
+  margin-inline: -10px;
+  transform-origin: 50% 110%;
+}
+.fanCard:nth-child(1) {
+  transform: rotate(-12deg);
+}
+.fanCard:nth-child(2) {
+  z-index: 1;
+  transform: translateY(-8px);
+}
+.fanCard:nth-child(3) {
+  transform: rotate(12deg);
+}
+@media (min-width: 720px) {
+  .fanCard {
+    width: 92px;
+  }
+}
+
+/* 질문만 남았을 때 — 제목 없이 바로 이어지고, 넓은 화면에선 읽기 좋은 폭으로 가운데 */
+.questionsOnly {
+  position: relative;
+  z-index: 1;
+  margin-top: 0;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.empty {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
