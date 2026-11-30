@@ -1,3 +1,4 @@
+import { BrandTitle } from '@/components/BrandTitle'
 import { useState } from 'react'
 import { Download, Info, Share2 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
@@ -46,6 +47,7 @@ function QuestionFlow({ question }: { question: QuestionType }) {
     return (
       <CardDraw
         title={t('질문 타로')}
+        brand
         lead={pick(question.question, question.questionI18n, lang)}
         cardCount={QUESTION_CARD_COUNT}
         positions={POSITIONS.map((p) => t(p))}
@@ -69,10 +71,12 @@ function QuestionFlow({ question }: { question: QuestionType }) {
   return (
     <div className={`screen ${styles.resultScreen}`}>
       {/* 리드는 다른 화면과 같은 모양·같은 자리 — 뽑기 화면에서 넘어와도 어긋나지 않게 */}
-      <h1 className="t-title-l screen__title">{t('질문 타로')}</h1>
-      <p className="t-text-m screen__lead" data-user-text>
-        {pick(question.question, question.questionI18n, lang)}
-      </p>
+      {/* 기본 운세를 다 끈 슬롯이면 제목 대신 로고 — 뽑기 화면과 같은 자리·같은 모양 */}
+      <BrandTitle title={t('질문 타로')}>
+        <p className="t-text-m screen__lead" data-user-text>
+          {pick(question.question, question.questionI18n, lang)}
+        </p>
+      </BrandTitle>
 
       <div className={styles.results}>
         {revealed.map((drawn) => (

@@ -175,6 +175,12 @@ body = await text()
 ok((await count('[data-fortune-hero] button.list-row')) > 0 && !body.includes('금전'), '질문 타로만 남는다 (히어로)')
 ok(!body.includes('질문 타로') && (await count('.screen__title')) === 0, '「운세」·「질문 타로」 제목 대신 로고')
 ok((await count('[data-fortune-hero] [data-logo-home]')) === 1, '히어로에 로고')
+await open(`/question/${q.id}`)
+const qHead = await page.evaluate(() => ({
+  brand: !!document.querySelector('[data-brand-title] [data-logo-home]'),
+  shownTitle: [...document.querySelectorAll('h1')].some((h) => h.offsetWidth > 2 && h.textContent.includes('질문 타로')),
+}))
+ok(qHead.brand && !qHead.shownTitle, '질문 뽑기 화면 — 「질문 타로」 제목 대신 로고')
 ok((await count('.tabbar__item')) === 2, '탭 = 운세·도감')
 await page.screenshot({ path: join(outDir, 'special-5-only-questions.png') })
 

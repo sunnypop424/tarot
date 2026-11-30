@@ -1,4 +1,4 @@
-import { PERIOD_CATEGORIES } from '@/data/categories'
+import { PERIOD_CATEGORIES, TOPIC_CATEGORIES } from '@/data/categories'
 import { shownCategories, tarotDisplay } from '@/data/tarot'
 import { useSlotOrNull } from './SlotProvider'
 
@@ -26,4 +26,21 @@ const ALL_TABS = [{ to: '' }, { to: 'fortune' }, { to: 'cards' }]
  */
 export function useSoloShell(): boolean {
   return useTabs(ALL_TABS).length <= 1
+}
+
+/**
+ * **로고가 제목을 대신하는가** — 운세 화면·질문 뽑기·질문 결과가 같이 쓴다.
+ *
+ *  - `onlyQuestions` — 기본 운세(기간·주제별)를 다 껐다. 질문 타로밖에 없으니 「운세」·「질문 타로」
+ *    제목이 가를 게 없다 — 그 자리에 행사 로고를 싣는다.
+ *  - `solo` — 탭이 하나뿐이라 상단 네비가 없다. 넓은 화면에서도 로고가 보일 곳이 화면 안뿐이다.
+ */
+export function useBrandHero() {
+  const slot = useSlotOrNull()
+  const solo = useSoloShell()
+  const onlyQuestions =
+    !!slot &&
+    shownCategories(slot, PERIOD_CATEGORIES).length === 0 &&
+    shownCategories(slot, TOPIC_CATEGORIES).length === 0
+  return { solo, onlyQuestions, hero: solo || onlyQuestions }
 }

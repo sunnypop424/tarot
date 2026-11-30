@@ -3,8 +3,8 @@ import { ChevronRight } from 'lucide-react'
 import { CardBack } from '@/components/CardBack'
 import { Logo } from '@/components/Logo'
 import { StarField } from '@/components/StarField'
-import { PERIOD_CATEGORIES, TOPIC_CATEGORIES } from '@/data/categories'
-import { useSoloShell } from '@/slot/tabs'
+import { TOPIC_CATEGORIES } from '@/data/categories'
+import { useBrandHero } from '@/slot/tabs'
 import { useQuestions } from '@/lib/questions'
 import { useSlotPath } from '@/slot/useSlotPath'
 import { useSlot } from '@/slot/SlotProvider'
@@ -28,11 +28,8 @@ export function Fortune() {
   const { go } = useSlotPath()
   const { questions, status } = useQuestions()
   // 최고관리자가 끈 주제별 운세는 빠진다 — 다 끄면 질문 타로만 남는다 (`src/data/tarot.ts`)
-  const slot = useSlot()
-  const topics = shownCategories(slot, TOPIC_CATEGORIES)
-  const solo = useSoloShell()
-  const onlyQuestions = topics.length === 0 && shownCategories(slot, PERIOD_CATEGORIES).length === 0
-  const hero = onlyQuestions || solo
+  const topics = shownCategories(useSlot(), TOPIC_CATEGORIES)
+  const { solo, onlyQuestions, hero } = useBrandHero()
 
   return (
     <div className={`screen ${hero ? styles.hero : ''}`} data-fortune-hero={hero || undefined}>

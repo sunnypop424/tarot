@@ -5,11 +5,14 @@ import { CardPicker } from './CardPicker'
 import { GATHER_MS, DEAL_MS, type ShufflePhase } from './DeckSpread'
 import { buildSpread, type SpreadOptions } from '@/lib/deck'
 import type { DrawnCard } from '@/types/card'
+import { BrandTitle } from './BrandTitle'
 import styles from './CardDraw.module.css'
 import { useT } from '@/i18n'
 
 interface CardDrawProps {
   title: string
+  /** 제목 자리에 행사 로고가 올 수 있는 화면인가 (질문 타로 — `BrandTitle`) */
+  brand?: boolean
   /** 질문 떠올리기 안내 */
   lead: string
   /** 리드 아래 부가 안내 (기간 갱신 문구 등) */
@@ -29,6 +32,7 @@ interface CardDrawProps {
  */
 export function CardDraw({
   title,
+  brand = false,
   lead,
   note,
   cardCount,
@@ -67,9 +71,18 @@ export function CardDraw({
 
   return (
     <div className={`screen ${styles.draw}`}>
-      <h1 className="t-title-l screen__title">{t(title)}</h1>
-      <p className="t-text-m screen__lead">{t(lead)}</p>
-      {note && <p className="t-text-xs t-muted screen__lead">{t(note)}</p>}
+      {brand ? (
+        <BrandTitle title={t(title)}>
+          <p className="t-text-m screen__lead">{t(lead)}</p>
+          {note && <p className="t-text-xs t-muted screen__lead">{t(note)}</p>}
+        </BrandTitle>
+      ) : (
+        <>
+          <h1 className="t-title-l screen__title">{t(title)}</h1>
+          <p className="t-text-m screen__lead">{t(lead)}</p>
+          {note && <p className="t-text-xs t-muted screen__lead">{t(note)}</p>}
+        </>
+      )}
 
       <div className={styles.pickArea}>
         <CardPicker

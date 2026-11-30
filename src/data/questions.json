@@ -6,7 +6,7 @@
     "cardCount": 1,
     "deck": "major",
     "spreadCount": null,
-    "allowReversed": true,
+    "allowReversed": false,
     "reversedRate": 30,
     "fallbackAspect": "career",
     "answers": {}
@@ -18,7 +18,7 @@
     "cardCount": 1,
     "deck": "major",
     "spreadCount": null,
-    "allowReversed": true,
+    "allowReversed": false,
     "reversedRate": 30,
     "fallbackAspect": "love",
     "answers": {}
@@ -30,7 +30,7 @@
     "cardCount": 1,
     "deck": "major",
     "spreadCount": null,
-    "allowReversed": true,
+    "allowReversed": false,
     "reversedRate": 30,
     "fallbackAspect": "money",
     "answers": {}
@@ -42,7 +42,7 @@
     "cardCount": 1,
     "deck": "major",
     "spreadCount": null,
-    "allowReversed": true,
+    "allowReversed": false,
     "reversedRate": 30,
     "fallbackAspect": "love",
     "answers": {}
@@ -54,7 +54,7 @@
     "cardCount": 1,
     "deck": "major",
     "spreadCount": null,
-    "allowReversed": true,
+    "allowReversed": false,
     "reversedRate": 30,
     "fallbackAspect": "career",
     "answers": {}

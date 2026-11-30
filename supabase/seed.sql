@@ -39,27 +39,27 @@ on conflict (user_id) do update set slug = excluded.slug;
 -- questions.json 은 슬롯 구분이 없는 씨앗이다 — demo 슬롯에 넣는다.
 
 insert into public.questions (id, slug, published, data) values (
-  'q-001', 'demo', true, '{"id":"q-001","question":"지금 이직해도 괜찮을까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":true,"reversedRate":30,"fallbackAspect":"career","answers":{}}'::jsonb
+  'q-001', 'demo', true, '{"id":"q-001","question":"지금 이직해도 괜찮을까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":false,"reversedRate":30,"fallbackAspect":"career","answers":{}}'::jsonb
 ) on conflict (id) do update set
   published = excluded.published, data = excluded.data;
 
 insert into public.questions (id, slug, published, data) values (
-  'q-002', 'demo', true, '{"id":"q-002","question":"그 사람과 다시 만날 수 있을까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":true,"reversedRate":30,"fallbackAspect":"love","answers":{}}'::jsonb
+  'q-002', 'demo', true, '{"id":"q-002","question":"그 사람과 다시 만날 수 있을까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":false,"reversedRate":30,"fallbackAspect":"love","answers":{}}'::jsonb
 ) on conflict (id) do update set
   published = excluded.published, data = excluded.data;
 
 insert into public.questions (id, slug, published, data) values (
-  'q-003', 'demo', true, '{"id":"q-003","question":"올해 안에 목돈을 모을 수 있을까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":true,"reversedRate":30,"fallbackAspect":"money","answers":{}}'::jsonb
+  'q-003', 'demo', true, '{"id":"q-003","question":"올해 안에 목돈을 모을 수 있을까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":false,"reversedRate":30,"fallbackAspect":"money","answers":{}}'::jsonb
 ) on conflict (id) do update set
   published = excluded.published, data = excluded.data;
 
 insert into public.questions (id, slug, published, data) values (
-  'q-004', 'demo', true, '{"id":"q-004","question":"이 관계를 계속 이어가도 될까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":true,"reversedRate":30,"fallbackAspect":"love","answers":{}}'::jsonb
+  'q-004', 'demo', true, '{"id":"q-004","question":"이 관계를 계속 이어가도 될까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":false,"reversedRate":30,"fallbackAspect":"love","answers":{}}'::jsonb
 ) on conflict (id) do update set
   published = excluded.published, data = excluded.data;
 
 insert into public.questions (id, slug, published, data) values (
-  'q-005', 'demo', true, '{"id":"q-005","question":"새로 시작한 일이 잘 풀릴까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":true,"reversedRate":30,"fallbackAspect":"career","answers":{}}'::jsonb
+  'q-005', 'demo', true, '{"id":"q-005","question":"새로 시작한 일이 잘 풀릴까요?","published":true,"cardCount":1,"deck":"major","spreadCount":null,"allowReversed":false,"reversedRate":30,"fallbackAspect":"career","answers":{}}'::jsonb
 ) on conflict (id) do update set
   published = excluded.published, data = excluded.data;
 

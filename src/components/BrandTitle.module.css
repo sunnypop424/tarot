@@ -1,0 +1,17 @@
+/* 로고가 제목을 대신할 때 (BrandTitle.tsx) — 로고·리드를 가운데로 */
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo {
+  margin-bottom: var(--space-base);
+}
+/* 넓은 화면 — 상단 네비 브랜드가 이미 로고다. 탭이 하나뿐이면 네비가 없어 남긴다 */
+@media (min-width: 720px) {
+  .logo:not(.always) {
+    display: none;
+  }
+}
