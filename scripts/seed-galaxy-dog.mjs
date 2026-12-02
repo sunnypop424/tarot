@@ -35,12 +35,12 @@ const IMAGE_URL = `${URL_}/storage/v1/object/public/slots/${IMAGE_PATH}?v=${Date
 
 const patchLd = {
   boxTopImage: IMAGE_URL,
-  // 박스 폭의 30% (iPad 가로 480px 박스에서 144×98) — 박스 위 빈 자리(~75px)보다 조금 커서 로고에 살짝 닿는다
-  boxTopImageWidth: 30,
+  // 박스 폭의 21% (iPad 가로 480px 박스에서 101×68) — 처음 30% 였는데 사용자 요청으로 30% 줄임 (12/2)
+  boxTopImageWidth: 21,
   // 오른쪽으로 — 그림 가운데가 박스 가운데에서 박스 폭의 25% 만큼
   boxTopImageX: 25,
-  // 아래 끝 20px 을 박스 뒤로 — 더 깊이 숨어 빼꼼 (발바닥 윗부분은 보인다)
-  boxTopImageY: 20,
+  // 아래 끝 14px 을 박스 뒤로 — 빼꼼 (폭 30% 일 때 20px 이던 것을 그림과 같은 비율로 줄임)
+  boxTopImageY: 14,
 }
 
 // 박스 배경 — 불투명 흰색
